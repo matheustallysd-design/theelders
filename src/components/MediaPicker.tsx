@@ -4,6 +4,7 @@ import { Upload, X, Headphones } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { media } from "@/content/media";
+import { mediaPath } from "@/lib/mediaUrl";
 
 // =====================================================
 // CONFIGURAÇÕES
@@ -109,9 +110,7 @@ export async function uploadMedia(
 
   // URL pública: requer que o bucket esteja configurado
   // como público no Supabase.
-  const { data } = supabase.storage
-    .from(BUCKET)
-    .getPublicUrl(path);
+  const data = { publicUrl: mediaPath(path) };
 
   if (!data?.publicUrl) {
     throw new Error("Não foi possível gerar o endereço da mídia.");
@@ -158,9 +157,7 @@ export async function listUploaded(): Promise<MediaItem[]> {
 
   return files
     .map((file) => {
-      const { data: publicData } = supabase.storage
-        .from(BUCKET)
-        .getPublicUrl(file.name);
+      const publicData = { publicUrl: mediaPath(file.name) };
 
       const type = getMediaType({
         name: file.name,

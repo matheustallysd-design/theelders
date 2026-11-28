@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/mediaUrl";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -15,7 +16,7 @@ export function useSlots() {
     queryFn: async () => {
       const { data } = await supabase.from("content_blocks").select("page,content,src,pos,kind,style").like("page", "slot-%");
       const out: Record<string, Slot> = {};
-      (data ?? []).forEach((r) => { out[r.page.slice(5)] = { content: r.content, src: r.src, pos: r.pos, kind: r.kind, style: (r.style ?? {}) as SlotStyle }; });
+      (data ?? []).forEach((r) => { out[r.page.slice(5)] = { content: r.content, src: mediaUrl(r.src), pos: r.pos, kind: r.kind, style: (r.style ?? {}) as SlotStyle }; });
       return out;
     },
   });

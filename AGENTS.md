@@ -36,3 +36,6 @@ use the editor.
 
 ## Reader visibility
 - Editorial blocks (.bk) must be visible without JavaScript-added classes; reveal effects may only animate, never hide by default, so readers always see saved content.
+
+## Media
+- The media bucket stays private (workspace blocks public buckets); uploaded files are served through /api/public/media/<path> and stored URLs pass through mediaUrl when rendered.

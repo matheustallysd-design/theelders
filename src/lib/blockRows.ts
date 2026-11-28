@@ -1,4 +1,5 @@
 import type { Block } from "./blocks";
+import { mediaUrl } from "./mediaUrl";
 
 /** Linha da tabela content_blocks (um registro por bloco). */
 export type BlockRow = {
@@ -25,7 +26,7 @@ export function blockToRow(b: Block, page: string, position: number): BlockRow {
 export function rowToBlock(r: BlockRow): Block {
   const st = (r.style && typeof r.style === "object" ? r.style : {}) as Extra;
   return {
-    id: r.id ?? `row-${r.position}`, kind: r.kind as Block["kind"], content: r.content, src: r.src,
+    id: r.id ?? `row-${r.position}`, kind: r.kind as Block["kind"], content: r.content, src: mediaUrl(r.src),
     pos: r.pos, zoom: r.zoom, align: r.align as Block["align"], bold: r.bold, italic: r.italic,
     size: r.size as Block["size"], width: r.width, color: r.color as Block["color"],
     font: r.font as Block["font"], frame: r.frame as Block["frame"],

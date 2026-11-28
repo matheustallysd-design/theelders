@@ -52,7 +52,7 @@ export function SiteMusic() {
   if (!src && !admin) return null;
   return (
     <div className="site-music" onPointerDown={(e) => e.stopPropagation()}>
-      {src && <audio ref={ref} src={src} loop preload="none" />}
+      {src && <audio ref={ref} src={src} loop preload="auto" />}
       {src && <button className="sm-btn" onClick={toggle} aria-label={playing ? "Pausar música" : "Tocar música"}>{playing ? <Pause size={16} /> : <Play size={16} />}<Music size={14} /></button>}
       {src && <input type="range" min={0} max={1} step={0.05} value={vol} aria-label="Volume da música" onChange={(e) => setVol(Number(e.target.value))} onMouseUp={() => admin && save(src, vol)} />}
       {admin && <button className="sm-btn" onClick={() => setPicker(true)}><Upload size={14} /> {src ? "Trocar música" : "Música de fundo"}</button>}
