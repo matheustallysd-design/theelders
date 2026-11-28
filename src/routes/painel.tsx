@@ -26,7 +26,14 @@ export const Route = createFileRoute("/painel")({
 const SLOT_AREAS: [string, string][] = [["footer", "Rodapé"], ["card-", "Cartão"], ["entry-", "Ficha"], ["cap-", "Capítulos"], ["mundo", "Arquivo do Mundo"], ["pers", "Personagens"], ["best", "Bestiário"], ["rv-", "Avaliações"]];
 function slotLabel(id: string) {
   const area = SLOT_AREAS.find(([p]) => id.startsWith(p))?.[1] ?? "Página inicial";
-  return `${area} · ${id}`;
+  const entry = [...characters, ...beasts].find((e) => id.includes(e.slug));
+  const field = id.includes("hero") || id.startsWith("card-") && !/(tag|name|summary|status)$/.test(id) ? "Imagem"
+    : id.endsWith("name") ? "Nome" : id.endsWith("summary") ? "Resumo"
+    : id.endsWith("quote") ? "Citação" : id.endsWith("tag") ? "Categoria"
+    : id.endsWith("status") ? "Estado" : id.includes("title") || /-t[12]$/.test(id) ? "Título"
+    : id.includes("kicker") ? "Seção" : id.includes("lead") ? "Introdução"
+    : id.startsWith("footer") ? "Texto" : "Conteúdo";
+  return `${area}${entry ? ` · ${entry.name}` : ""} · ${field}`;
 }
 
 type Person = { id: string; email: string | null; admin: boolean };

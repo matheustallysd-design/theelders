@@ -91,7 +91,7 @@ function Reader() {
           <Pager current={section} total={total} onGo={go} label="Cenas do capítulo" />
           <article className="story-panel bk-story">
             <div className="story-section-label">
-              <span>✦</span> {current.heading.toUpperCase()}
+              <span>✦</span> <EText id={`cap-scene-${section}-heading`} text={current.heading.toUpperCase()} />
             </div>
             <BlockPage page={`cap01-s${section}`} defaults={() => sceneDefaults(section)} />
           </article>
@@ -119,7 +119,7 @@ function Reader() {
         chapter.sections.map((s, i) => (
           <article key={i} className="story-panel bk-story">
             <div className="story-section-label">
-              <span>✦</span> {String(i + 1).padStart(2, "0")}. {s.heading.toUpperCase()}
+              <span>✦</span> {String(i + 1).padStart(2, "0")}. <EText id={`cap-scene-${i}-heading`} text={s.heading.toUpperCase()} />
             </div>
             <BlockPage page={`cap01-s${i}`} defaults={() => sceneDefaults(i)} />
           </article>

@@ -35,6 +35,8 @@ import {
   Link2,
 } from "lucide-react";
 import { blockToRow, rowToBlock, type BlockRow } from "@/lib/blockRows";
+import { editorLink } from "@/lib/editorLink";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { mk, type Block } from "@/lib/blocks";
@@ -330,6 +332,13 @@ export function BlockPage({
             <span>{dirty ? "✦ Alterações pendentes" : "Pronto para editar"}</span>
           </div>
           <div className="ed-actions">
+            <Button variant="ghost" size="sm" title="Adicionar espaço em branco" onClick={() => {
+              const b = mk({ kind: "spacer" }); apply([...blocks, b]); setSel(b.id);
+            }}><Space size={15} /> Espaço</Button>
+            <Button variant="ghost" size="sm" title="Adicionar botão com link" onClick={() => {
+              const b = mk({ kind: "button", content: "COMEÇAR A LER", src: "/capitulos", align: "center" });
+              apply([...blocks, b]); setSel(b.id);
+            }}><Link2 size={15} /> Botão</Button>
             <button
               onClick={() => {
                 const b = mk({ kind: "text", content: "Novo texto..." });
@@ -553,7 +562,7 @@ function BlockView({
   }
 
   if (b.kind === "button") {
-    const href = b.src || "/";
+    const href = editorLink(b.src) ?? "/";
     const ext = /^https?:/i.test(href);
     return (
       <div ref={hostRef as React.RefObject<HTMLDivElement>} className={cls} style={{ ...style, textAlign: b.align }} onClick={onSelect} {...dnd}>
@@ -765,7 +774,10 @@ function Toolbar({
       {isBtn && (
         <button title="Mudar o link do botão" onClick={() => {
           const v = prompt("Link do botão (ex.: /capitulos ou https://...)", b.src ?? "/");
-          if (v !== null && v.trim()) onChange({ src: v.trim() });
+          if (v === null) return;
+          const href = editorLink(v);
+          if (!href) { toast.error("Use um caminho como /capitulos ou um link http/https válido."); return; }
+          onChange({ src: href });
         }}>
           <Link2 size={15} /> Link: {b.src}
         </button>
@@ -887,12 +899,12 @@ function Toolbar({
       <button title="Inserir divisor de cena" onClick={() => onAdd("divider")}>
         <Minus size={14} /> Linha
       </button>
-      <button title="Inserir espaço em branco" onClick={() => onAdd("spacer")}>
+      <Button variant="ghost" size="sm" title="Inserir espaço em branco" onClick={() => onAdd("spacer")}>
         <Space size={14} /> Espaço
-      </button>
-      <button title="Inserir botão com link" onClick={() => onAdd("button")}>
+      </Button>
+      <Button variant="ghost" size="sm" title="Inserir botão com link" onClick={() => onAdd("button")}>
         <Link2 size={14} /> Botão
-      </button>
+      </Button>
       <button title="Inserir imagem abaixo" onClick={onAddImage}>
         <ImagePlus size={14} /> Imagem
       </button>

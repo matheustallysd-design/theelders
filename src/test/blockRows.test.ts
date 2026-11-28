@@ -11,4 +11,12 @@ describe("blocos ⇄ linhas do banco", () => {
   it("salva a ordem pela posição", () => {
     expect(blockToRow(mk({ kind: "text" }), "p", 7).position).toBe(7);
   });
+  it("preserva espaço em branco depois de salvar", () => {
+    const b = mk({ kind: "spacer", size: "lg" });
+    expect(rowToBlock({ ...blockToRow(b, "home-a", 0), id: b.id })).toEqual(b);
+  });
+  it("preserva texto e destino do botão", () => {
+    const b = mk({ kind: "button", content: "Ler", src: "/capitulos" });
+    expect(rowToBlock({ ...blockToRow(b, "home-a", 1), id: b.id })).toEqual(b);
+  });
 });

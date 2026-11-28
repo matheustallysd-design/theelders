@@ -62,7 +62,7 @@ export function EText({ id, text, className, style }: { id: string; text: string
       </span>
       {open && (
         <span className="ed-mini" onMouseDown={keep} onClick={(e) => e.stopPropagation()}>
-          {SIZES.map((s) => <button key={s} className={st.size === s ? "on" : ""} onMouseDown={keep} onClick={() => setSt({ size: st.size === s ? undefined : s })}>{SIZE_L[s!]}</button>)}
+          {SIZES.map((s) => s && <button key={s} className={st.size === s ? "on" : ""} onMouseDown={keep} onClick={() => setSt({ size: st.size === s ? undefined : s })}>{SIZE_L[s]}</button>)}
           <i />
           <button className={st.bold ? "on" : ""} onClick={() => setSt({ bold: !st.bold })}><Bold size={13} /></button>
           <button className={st.italic ? "on" : ""} onClick={() => setSt({ italic: !st.italic })}><Italic size={13} /></button>
@@ -115,6 +115,15 @@ export function EImg({ id, src, pos, alt, className, style }: { id: string; src:
   );
 }
 
+/** Arte de fundo das páginas editoriais, sem cobrir os textos clicáveis. */
+export function PageArtwork({ id, src }: { id: string; src: string }) {
+  const m = useEImg(id, src, "50% 20%");
+  return <div className="ed-page-art ed-host" style={{ backgroundImage: m.video ? undefined : `url(${m.src})`, backgroundPosition: m.pos, backgroundSize: m.zoom ?? "cover", ...m.fx }}>
+    {m.video && <video className="ed-backdrop-video" src={m.src} autoPlay muted loop playsInline style={{ objectPosition: m.pos }} />}
+    <div className="ed-page-art-controls">{m.editor}</div>
+  </div>;
+}
+
 function ImgEditor({ pos, st, onSave }: { pos: string; st: SlotStyle; onSave: (pos: string, src?: string, video?: boolean, st?: SlotStyle) => void }) {
   const [picker, setPicker] = useState(false);
   const d = useRef<{ x: number; y: number; px: number; py: number; nx: number; ny: number } | null>(null);
@@ -137,7 +146,7 @@ function ImgEditor({ pos, st, onSave }: { pos: string; st: SlotStyle; onSave: (p
           {btn("Afastar", <ZoomOut size={14} />, () => set({ zoom: Math.max(100, (st.zoom ?? 100) - 20) }))}
           {btn("Girar", <RotateCw size={14} />, () => set({ rotate: (((st.rotate ?? 0) + 3 + 9) % 18) - 9 }))}
           {btn("Cantos arredondados", <Square size={14} />, () => set({ radius: st.radius ? undefined : 18 }))}
-          {btn("Filtro", <span className="ed-img-f">{FILTERS[(fIdx + 1) % FILTERS.length]![1]}</span>, () => set({ filter: FILTERS[(fIdx + 1) % FILTERS.length]![0] || undefined }))}
+          {btn("Filtro", <span className="ed-img-f">{FILTERS[(fIdx + 1) % FILTERS.length]?.[1] ?? "Normal"}</span>, () => set({ filter: FILTERS[(fIdx + 1) % FILTERS.length]?.[0] || undefined }))}
         </div>
         {live && <span className="ed-img-pos">{live}</span>}
       </div>

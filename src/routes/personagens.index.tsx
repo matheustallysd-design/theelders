@@ -1,4 +1,4 @@
-import { EText } from "@/components/Editable";
+import { EText, PageArtwork } from "@/components/Editable";
 import { createFileRoute } from "@tanstack/react-router";
 import { characters } from "@/content/characters";
 import { EntryCard } from "@/components/Entries";
@@ -18,7 +18,8 @@ export const Route = createFileRoute("/personagens/")({
 
 function Characters() {
   return (
-    <main className="content-page mg-page" style={{ ["--page-art" as string]: `url(${media.duo})` }}>
+    <main className="content-page mg-page ed-art-page">
+      <PageArtwork id="pers-background" src={media.duo} />
       <div className="section-kicker"><EText id="pers-kicker" text="ARQUIVO DO MUNDO / 02" /></div>
       <h1><EText id="pers-t1" text="Rostos da" /><br /><em><EText id="pers-t2" text="história." /></em></h1>
       <p className="page-lead"><EText id="pers-lead" text="Personagens conhecidos até o momento. Novos registros serão adicionados conforme a narrativa avançar." /></p>

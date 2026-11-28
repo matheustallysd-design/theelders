@@ -10,13 +10,17 @@ export function EntryCard({ e, kind }: { e: Entry; kind: "personagens" | "bestia
   const inner = (
     <>
       <div
-        className="mg-card-art"
+        className="mg-card-art ed-host"
         style={{
-          backgroundImage: `url(${cardImg.src})`,
+          backgroundImage: cardImg.video ? undefined : `url(${cardImg.src})`,
           backgroundPosition: cardImg.pos,
-          ...(e.zoom ? { backgroundSize: e.zoom } : {}),
+          backgroundSize: cardImg.zoom ?? e.zoom,
+          ...cardImg.fx,
         }}
-      />
+      >
+        {cardImg.video && <video className="ed-backdrop-video" src={cardImg.src} autoPlay muted loop playsInline style={{ objectPosition: cardImg.pos }} />}
+        {cardImg.editor}
+      </div>
       <div className="mg-card-body">
         <span className="mg-tag">
           <EText id={`card-${e.slug}-tag`} text={e.tag} />
@@ -51,14 +55,17 @@ export function EntryDetail({ e, back, extraText }: { e: Entry; back: React.Reac
   return (
     <main className="mg-detail">
       <section
-        className="mg-detail-hero"
+        className="mg-detail-hero ed-host"
         style={{
-          backgroundImage: `url(${heroImg.src})`,
+          backgroundImage: heroImg.video ? undefined : `url(${heroImg.src})`,
           backgroundPosition: heroImg.pos,
-          backgroundSize: e.zoom ?? "220%",
+          backgroundSize: heroImg.zoom ?? e.zoom ?? "220%",
+          ...heroImg.fx,
         }}
       >
+        {heroImg.video && <video className="ed-backdrop-video" src={heroImg.src} autoPlay muted loop playsInline style={{ objectPosition: heroImg.pos }} />}
         <div className="mg-detail-shade" />
+        {heroImg.editor}
         <div className="mg-detail-text">
           {back}
           <span className="mg-tag">

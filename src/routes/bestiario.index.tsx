@@ -1,4 +1,4 @@
-import { EText } from "@/components/Editable";
+import { EText, PageArtwork } from "@/components/Editable";
 import { createFileRoute } from "@tanstack/react-router";
 import { beasts } from "@/content/bestiary";
 import { EntryCard } from "@/components/Entries";
@@ -18,7 +18,8 @@ export const Route = createFileRoute("/bestiario/")({
 
 function Bestiary() {
   return (
-    <main className="content-page mg-page" style={{ ["--page-art" as string]: `url(${media.besta})` }}>
+    <main className="content-page mg-page ed-art-page">
+      <PageArtwork id="best-background" src={media.besta} />
       <div className="section-kicker"><EText id="best-kicker" text="ARQUIVO DO MUNDO / 03" /></div>
       <h1><EText id="best-t1" text="O que vive" /><br /><em><EText id="best-t2" text="nas profundezas." /></em></h1>
       <p className="page-lead"><EText id="best-lead" text="Registros das criaturas encontradas por Suzue no labirinto." /></p>

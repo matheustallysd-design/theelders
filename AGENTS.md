@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Editorial editing
+- Keep editorial slots in Editable and ordered blocks in BlockPage, with database row mapping in blockRows; readers' reviews and account controls remain outside editorial editing to preserve ownership.
+- Validate editorial button links with editorLink when editing and rendering; stored links must never execute scripts.

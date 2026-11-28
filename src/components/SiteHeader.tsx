@@ -13,8 +13,8 @@ export function SiteHeader() {
   return (
     <header className="topbar">
       <Link to="/" className="brand" aria-label="Ir para o início" onClick={close}>
-        <span className="brand-mark">E</span>
-        <span>THE <b>ELDER</b><small>CHRONICLES OF THE LOST AGE</small></span>
+        <span className="brand-mark"><EText id="header-mark" text="E" /></span>
+        <span><EText id="header-the" text="THE" /> <b><EText id="header-elder" text="ELDER" /></b><small><EText id="header-subtitle" text="CHRONICLES OF THE LOST AGE" /></small></span>
       </Link>
 
       <nav className={open ? "nav open" : "nav"}>
