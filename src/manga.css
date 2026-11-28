@@ -79,15 +79,17 @@
 
 /* ===== Blocos (texto + imagem intercalados) ===== */
 .bk-page{display:flow-root;position:relative}
-.bk{position:relative;margin:0 0 26px;opacity:0;transform:translateY(28px) scale(.98);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
-.bk.in{opacity:1;transform:none}
+/* Blocos ficam sempre visíveis; a entrada animada é só um enfeite quando o bloco aparece na tela. */
+.bk{position:relative;margin:0 0 26px}
+.bk.revealed{animation:bkIn .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes bkIn{from{opacity:0;translate:0 28px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){.bk.revealed{animation:none}}
 .bk-text{font-size:17px;line-height:1.9;color:var(--paper);white-space:pre-line}
 .bk-size-sm .bk-text{font-size:14px}.bk-size-lg .bk-text{font-size:22px;font-family:Cinzel,serif;line-height:1.6}
 .bk-image,.bk-video{width:100%}
 .bk-image.bk-left,.bk-image.bk-right{width:min(46%,380px)}
-.bk-image.bk-left{float:left;margin-right:28px;transform:translateX(-40px) rotate(-1.5deg)}
-.bk-image.bk-right{float:right;margin-left:28px;transform:translateX(40px) rotate(1.5deg)}
-.bk-image.bk-left.in{transform:rotate(-1.5deg)}.bk-image.bk-right.in{transform:rotate(1.5deg)}
+.bk-image.bk-left{float:left;margin-right:28px;transform:rotate(-1.5deg)}
+.bk-image.bk-right{float:right;margin-left:28px;transform:rotate(1.5deg)}
 .bk-image.bk-center{clear:both;width:100%}
 .bk-frame{aspect-ratio:16/10}
 .bk-left .bk-frame,.bk-right .bk-frame{aspect-ratio:4/5}
@@ -100,7 +102,7 @@
 .bk-sfx{clear:both;height:64px}
 .bk-sfx .bk-sfx-t{position:static;display:inline-block;pointer-events:auto}
 .bk-sfx.bk-center{text-align:center}.bk-sfx.bk-right{text-align:right}
-.bk-sfx.in .bk-sfx-t{animation:sfxPop .6s cubic-bezier(.3,1.8,.5,1)}
+.bk-sfx.revealed .bk-sfx-t{animation:sfxPop .6s cubic-bezier(.3,1.8,.5,1)}
 @keyframes sfxPop{0%{transform:scale(0) rotate(-30deg)}100%{transform:scale(1) rotate(-10deg)}}
 .bk-quote{clear:both;margin:40px auto;max-width:640px}
 .bk-quote .mg-bubble{font-size:22px}

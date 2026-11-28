@@ -680,9 +680,8 @@ function BlockView({
     );
   }
 
-  const Tag = b.kind === "sfx" ? "div" : "p";
   return (
-    <Tag ref={hostRef as React.RefObject<HTMLParagraphElement>} className={cls} style={style} onClick={onSelect} {...dnd}>
+    <div ref={hostRef as React.RefObject<HTMLDivElement>} className={cls} style={style} onClick={onSelect} {...dnd}>
       {handles}
       <div
         className={b.kind === "quote" ? "mg-bubble" : b.kind === "sfx" ? "mg-sfx bk-sfx-t" : "bk-text"}
@@ -699,7 +698,7 @@ function BlockView({
       >
         {writing || editing || b.kind !== "text" ? b.content : <Glossed text={b.content} />}
       </div>
-    </Tag>
+    </div>
   );
 }
 

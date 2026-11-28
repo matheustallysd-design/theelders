@@ -33,3 +33,6 @@ use the editor.
 - Keep editorial slots in Editable and ordered blocks in BlockPage, with database row mapping in blockRows; readers' reviews and account controls remain outside editorial editing to preserve ownership.
 - Validate editorial button links with editorLink when editing and rendering; stored links must never execute scripts.
 - Keep has_role checks scoped to the caller or verified administrators, preserving self-checks for row policies without recursive role lookups.
+
+## Reader visibility
+- Editorial blocks (.bk) must be visible without JavaScript-added classes; reveal effects may only animate, never hide by default, so readers always see saved content.
