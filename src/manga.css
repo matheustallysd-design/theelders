@@ -289,3 +289,16 @@
 .site-music .sm-btn { display: inline-flex; gap: 4px; align-items: center; padding: 4px 8px; border-radius: 999px; background: transparent; color: inherit; font-size: 12px; cursor: pointer; }
 .site-music .sm-btn:hover { background: rgba(232,184,74,.2); }
 .site-music input[type=range] { width: 80px; accent-color: #e8b84a; }
+
+/* Painel lateral fixo de opções: não cobre mais o conteúdo */
+body .ed-tools, body .ed-mini{position:fixed;top:84px;right:12px;left:auto;bottom:auto;transform:none;z-index:9999;width:300px;max-width:calc(100vw - 24px);max-height:calc(100vh - 110px);overflow:auto;flex-wrap:wrap;align-content:flex-start;white-space:normal;padding:34px 10px 10px;gap:4px;border-radius:8px}
+body .ed-tools::before, body .ed-mini::before{content:"OPÇÕES DO ITEM";position:absolute;top:10px;left:12px;font:700 11px/1 system-ui,sans-serif;letter-spacing:2px;color:var(--gold,#e8b84a)}
+body .ed-tools i, body .ed-mini i{flex-basis:100%;width:100%;height:1px;margin:4px 0}
+@media (max-width:720px){body .ed-tools, body .ed-mini{top:auto;bottom:0;right:0;width:100vw;max-width:100vw;max-height:45vh;border-radius:12px 12px 0 0}}
+.ed-img-bar{opacity:.35;transition:opacity .2s}
+.ed-img-over:hover .ed-img-bar,.ed-img-bar:focus-within{opacity:1}
+@keyframes ed-a-fade{from{opacity:.2}to{opacity:1}}
+@keyframes ed-a-rise{from{transform:translateY(18px)}to{transform:none}}
+@keyframes ed-a-pulse{50%{transform:scale(1.04)}}
+@keyframes ed-a-shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){[style*="ed-a-"]{animation:none!important}}

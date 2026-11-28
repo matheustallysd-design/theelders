@@ -9,5 +9,5 @@
 - [ ] Verificar salvar/recarregar/restaurar com administrador e testar controles.
 # Edição completa + música (nov/28)
 - [x] Música de fundo do site (admin escolhe no Modo edição, todos ouvem).
-- [ ] Melhorar o Modo edição: aguardando o que mais incomoda o usuário.
+- [x] Painel lateral fixo e novas opções (sombra, fundo, espaço, letras, borda, animação).
 - [ ] Tudo editável + mais opções.

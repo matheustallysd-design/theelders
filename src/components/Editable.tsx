@@ -79,6 +79,21 @@ export function EText({ id, text, className, style }: { id: string; text: string
           <select value={st.lh ?? ""} title="Espaço entre linhas" onChange={(e) => setSt({ lh: e.target.value ? Number(e.target.value) : undefined })}>
             <option value="">Linhas</option><option value="1">1,0</option><option value="1.3">1,3</option><option value="1.6">1,6</option><option value="2">2,0</option>
           </select>
+          <i />
+          <select value={st.shadow ?? ""} title="Sombra" onChange={(e) => setSt({ shadow: (e.target.value || undefined) as SlotStyle["shadow"] })}>
+            <option value="">Sombra</option><option value="soft">Suave</option><option value="hard">Mangá</option><option value="glow">Neon</option>
+          </select>
+          <label className="ed-sw ed-sw-free" title="Cor de fundo"><input type="color" value={st.bg ?? "#000000"} onChange={(e) => setSt({ bg: e.target.value, pad: st.pad ?? 8 })} /></label>
+          {st.bg && <button title="Tirar fundo" onClick={() => setSt({ bg: undefined, pad: undefined })}>Sem fundo</button>}
+          <select value={st.pad ?? ""} title="Espaço interno" onChange={(e) => setSt({ pad: e.target.value ? Number(e.target.value) : undefined })}>
+            <option value="">Espaço</option><option value="4">Pequeno</option><option value="10">Médio</option><option value="20">Grande</option>
+          </select>
+          <select value={st.ls ?? ""} title="Espaço entre letras" onChange={(e) => setSt({ ls: e.target.value ? Number(e.target.value) : undefined })}>
+            <option value="">Letras</option><option value="1">Leve</option><option value="3">Médio</option><option value="6">Largo</option>
+          </select>
+          <select value={st.anim ?? ""} title="Animação" onChange={(e) => setSt({ anim: (e.target.value || undefined) as SlotStyle["anim"] })}>
+            <option value="">Animação</option><option value="fade">Surgir</option><option value="rise">Subir</option><option value="pulse">Pulsar</option><option value="shake">Tremer</option>
+          </select>
           {cur && <button title="Voltar ao original" onClick={async () => { await supabase.from("content_blocks").delete().eq("page", `slot-${id}`); location.reload(); }}><Undo2 size={13} /></button>}
         </span>
       )}
@@ -146,6 +161,9 @@ function ImgEditor({ pos, st, onSave }: { pos: string; st: SlotStyle; onSave: (p
           {btn("Afastar", <ZoomOut size={14} />, () => set({ zoom: Math.max(100, (st.zoom ?? 100) - 20) }))}
           {btn("Girar", <RotateCw size={14} />, () => set({ rotate: (((st.rotate ?? 0) + 3 + 9) % 18) - 9 }))}
           {btn("Cantos arredondados", <Square size={14} />, () => set({ radius: st.radius ? undefined : 18 }))}
+          {btn("Sombra", <span className="ed-img-f">{st.shadow ? { soft: "Suave", hard: "Mangá", glow: "Neon" }[st.shadow] : "Sombra"}</span>, () => set({ shadow: ({ "": "soft", soft: "hard", hard: "glow", glow: undefined } as const)[st.shadow ?? ""] }))}
+          {btn("Borda", <span className="ed-img-f">{st.border ? "Borda ✓" : "Borda"}</span>, () => set({ border: st.border ? undefined : "#e8b84a" }))}
+          {btn("Animação", <span className="ed-img-f">{st.anim ? { fade: "Surgir", rise: "Subir", pulse: "Pulsar", shake: "Tremer" }[st.anim] : "Animar"}</span>, () => set({ anim: ({ "": "fade", fade: "rise", rise: "pulse", pulse: "shake", shake: undefined } as const)[st.anim ?? ""] }))}
           {btn("Filtro", <span className="ed-img-f">{FILTERS[(fIdx + 1) % FILTERS.length]?.[1] ?? "Normal"}</span>, () => set({ filter: FILTERS[(fIdx + 1) % FILTERS.length]?.[0] || undefined }))}
         </div>
         {live && <span className="ed-img-pos">{live}</span>}
