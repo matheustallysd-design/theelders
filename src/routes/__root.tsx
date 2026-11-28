@@ -1,3 +1,4 @@
+import { SiteMusic } from "@/components/SiteMusic";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -134,6 +135,7 @@ function RootComponent() {
           <SiteHeader />
           <Outlet />
           <SiteFooter />
+          <SiteMusic />
         </div>
         <Toaster />
       </AuthProvider>

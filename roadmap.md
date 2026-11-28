@@ -7,3 +7,7 @@
 - [ ] Blocos de espaço e botão com link seguro, inclusive nas seções vazias.
 - [ ] Restaurar partes editadas no Painel, com identificação e atualização imediata.
 - [ ] Verificar salvar/recarregar/restaurar com administrador e testar controles.
+# Edição completa + música (nov/28)
+- [x] Música de fundo do site (admin escolhe no Modo edição, todos ouvem).
+- [ ] Melhorar o Modo edição: aguardando o que mais incomoda o usuário.
+- [ ] Tudo editável + mais opções.
