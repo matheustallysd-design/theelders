@@ -10,7 +10,7 @@ export function mediaUrl<T extends string | null | undefined>(src: T): T {
   if (!src) return src;
   const i = src.indexOf(PUBLIC_MARK);
   if (i < 0) return src;
-  const rest = src.slice(i + PUBLIC_MARK.length).split("?")[0];
+  const rest = src.slice(i + PUBLIC_MARK.length).split("?")[0] ?? "";
   return mediaPath(decodeURIComponent(rest)) as T;
 }
 
