@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Upload, X, Headphones } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -358,7 +359,7 @@ export function MediaPicker({
   // INTERFACE
   // ===================================================
 
-  return (
+  const modal = (
     <div
       className="ed-modal"
       onClick={onClose}
@@ -493,4 +494,6 @@ export function MediaPicker({
       </div>
     </div>
   );
+
+  return typeof document === "undefined" ? modal : createPortal(modal, document.body);
 }

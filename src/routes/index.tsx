@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookOpen, ChevronRight } from "lucide-react";
 import { media } from "@/content/media";
 import { EText, useEImg } from "@/components/Editable";
+import { useAuth } from "@/hooks/useAuth";
 import { BlockPage } from "@/components/BlockPage";
 
 export const Route = createFileRoute("/")({
@@ -26,13 +27,15 @@ const panels = [
 
 function Panel({ p }: { p: (typeof panels)[number] }) {
   const m = useEImg(`home-panel-${p.id}`, p.img, p.pos);
-  return (
-    <Link to="/bestiario/$slug" params={{ slug: p.slug }} className="mg-panel mg-strip-panel ed-host" style={{ backgroundImage: `url(${m.src})`, backgroundPosition: m.pos, ...(m.zoom ? { backgroundSize: m.zoom } : {}), ...m.fx }}>
-      {m.editor}
-      <span className="mg-sfx"><EText id={`home-panel-${p.id}-sfx`} text={p.sfx} /></span>
-      <div className="mg-caption"><b><EText id={`home-panel-${p.id}-title`} text={p.title} /></b><EText id={`home-panel-${p.id}-text`} text={p.text} /></div>
-    </Link>
-  );
+  const { editMode } = useAuth();
+  const style = { backgroundImage: `url(${m.src})`, backgroundPosition: m.pos, ...(m.zoom ? { backgroundSize: m.zoom } : {}), ...m.fx };
+  const inner = <>
+    {m.editor}
+    <span className="mg-sfx"><EText id={`home-panel-${p.id}-sfx`} text={p.sfx} /></span>
+    <div className="mg-caption"><b><EText id={`home-panel-${p.id}-title`} text={p.title} /></b><EText id={`home-panel-${p.id}-text`} text={p.text} /></div>
+  </>;
+  if (editMode) return <div className="mg-panel mg-strip-panel ed-host ed-editing" style={style}>{inner}</div>;
+  return <Link to="/bestiario/$slug" params={{ slug: p.slug }} className="mg-panel mg-strip-panel ed-host" style={style}>{inner}</Link>;
 }
 
 function Home() {
