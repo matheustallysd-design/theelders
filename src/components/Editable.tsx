@@ -6,6 +6,7 @@ import { Replace, Bold, Italic, AlignLeft, AlignCenter, AlignRight, RotateCw, Zo
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { MediaPicker } from "./MediaPicker";
+import { useAnchorPos } from "./useAnchorPos";
 import { slotTextCss, slotImgCss, FILTERS, type SlotStyle } from "@/lib/slotStyle";
 
 type Slot = { content: string; src: string | null; pos: string; kind: string; style: SlotStyle };
@@ -62,7 +63,7 @@ export function EText({ id, text, className, style }: { id: string; text: string
         {value}
       </span>
       {open && (
-        <span className="ed-mini" onMouseDown={keep} onClick={(e) => e.stopPropagation()}>
+        <MiniPanel keep={keep}>
           {SIZES.map((s) => s && <button key={s} className={st.size === s ? "on" : ""} onMouseDown={keep} onClick={() => setSt({ size: st.size === s ? undefined : s })}>{SIZE_L[s]}</button>)}
           <i />
           <button className={st.bold ? "on" : ""} onClick={() => setSt({ bold: !st.bold })}><Bold size={13} /></button>
@@ -96,10 +97,15 @@ export function EText({ id, text, className, style }: { id: string; text: string
             <option value="">Animação</option><option value="fade">Surgir</option><option value="rise">Subir</option><option value="pulse">Pulsar</option><option value="shake">Tremer</option>
           </select>
           {cur && <button title="Voltar ao original" onClick={async () => { await supabase.from("content_blocks").delete().eq("page", `slot-${id}`); location.reload(); }}><Undo2 size={13} /></button>}
-        </span>
+        </MiniPanel>
       )}
     </span>
   );
+}
+
+function MiniPanel({ keep, children }: { keep: (e: React.SyntheticEvent) => void; children: ReactNode }) {
+  const a = useAnchorPos<HTMLSpanElement>((p) => p.parentElement?.querySelector<HTMLElement>(".ed-slot") ?? null);
+  return <span ref={a.ref} style={a.style} className="ed-mini ed-float" onMouseDown={keep} onClick={(e) => e.stopPropagation()}>{children}</span>;
 }
 
 /** Imagem/vídeo único editável. Devolve src/pos atuais, estilos visuais (filtro, giro, cantos, zoom) e o editor (colocar dentro de elemento com position:relative). */

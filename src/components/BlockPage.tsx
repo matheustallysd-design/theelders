@@ -42,6 +42,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { mk, type Block } from "@/lib/blocks";
 import { MediaPicker, type MediaType } from "./MediaPicker";
 import { Glossed } from "./Glossary";
+import { useAnchorPos } from "./useAnchorPos";
 
 const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
 
@@ -743,10 +744,13 @@ function Toolbar({
   const sizes: Block["size"][] = ["sm", "md", "lg"];
   const spacer = b.kind === "spacer";
   const isBtn = b.kind === "button";
+  const anchor = useAnchorPos<HTMLDivElement>((p) => p.parentElement?.querySelector<HTMLElement>(".bk.sel") ?? null, b.id);
 
   return (
     <div
-      className="ed-tools"
+      ref={anchor.ref}
+      style={anchor.style}
+      className="ed-tools ed-float"
       onMouseDown={(e) => {
         if (!(e.target as HTMLElement).closest("input")) e.preventDefault();
       }}

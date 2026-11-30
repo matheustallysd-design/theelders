@@ -302,3 +302,6 @@ body .ed-tools i, body .ed-mini i{flex-basis:100%;width:100%;height:1px;margin:4
 @keyframes ed-a-pulse{50%{transform:scale(1.04)}}
 @keyframes ed-a-shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){[style*="ed-a-"]{animation:none!important}}
+/* Painel de opções flutua ao lado do item selecionado */
+body .ed-float{max-height:min(70vh,calc(100vh - 90px));box-shadow:0 10px 30px rgb(0 0 0 / .6)}
+@media (max-width:720px){body .bk-page>.ed-tools.ed-float{position:fixed;top:auto;bottom:0;left:0;right:0;width:100vw;margin:0}}
