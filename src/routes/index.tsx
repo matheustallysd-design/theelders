@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookOpen, ChevronRight } from "lucide-react";
 import { media } from "@/content/media";
 import { EText, useEImg } from "@/components/Editable";
-import { useAuth } from "@/hooks/useAuth";
 import { BlockPage } from "@/components/BlockPage";
 
 export const Route = createFileRoute("/")({
@@ -20,22 +19,19 @@ export const Route = createFileRoute("/")({
 });
 
 const panels = [
-  { id: "queda", img: media.besta, pos: "75% 95%", sfx: "GRRRAAH!", title: "A Queda", text: "Com um golpe da cauda, Suzue é lançada no abismo.", slug: "besta-do-abismo" },
-  { id: "toca", img: media.reptil, pos: "60% 72%", sfx: "SLASH!", title: "A Toca", text: "Ela não teve escolha. Teve que lutar.", slug: "criatura-da-toca" },
-  { id: "sombra", img: media.pantera, pos: "85% 75%", sfx: "...", title: "A Sombra", text: "Nas profundezas... ela ainda observa.", slug: "pantera-negra" },
+  { id: "queda", img: media.besta, pos: "75% 95%", sfx: "GRRRAAH!", title: "A Queda", text: "Com um golpe da cauda, Suzue é lançada no abismo." },
+  { id: "toca", img: media.reptil, pos: "60% 72%", sfx: "SLASH!", title: "A Toca", text: "Ela não teve escolha. Teve que lutar." },
+  { id: "sombra", img: media.pantera, pos: "85% 75%", sfx: "...", title: "A Sombra", text: "Nas profundezas... ela ainda observa." },
 ];
 
 function Panel({ p }: { p: (typeof panels)[number] }) {
   const m = useEImg(`home-panel-${p.id}`, p.img, p.pos);
-  const { editMode } = useAuth();
   const style = { backgroundImage: `url(${m.src})`, backgroundPosition: m.pos, ...(m.zoom ? { backgroundSize: m.zoom } : {}), ...m.fx };
-  const inner = <>
+  return <div className="mg-panel mg-strip-panel ed-host" style={style}>
     {m.editor}
     <span className="mg-sfx"><EText id={`home-panel-${p.id}-sfx`} text={p.sfx} /></span>
     <div className="mg-caption"><b><EText id={`home-panel-${p.id}-title`} text={p.title} /></b><EText id={`home-panel-${p.id}-text`} text={p.text} /></div>
-  </>;
-  if (editMode) return <div className="mg-panel mg-strip-panel ed-host ed-editing" style={style}>{inner}</div>;
-  return <Link to="/bestiario/$slug" params={{ slug: p.slug }} className="mg-panel mg-strip-panel ed-host" style={style}>{inner}</Link>;
+  </div>;
 }
 
 function Home() {
