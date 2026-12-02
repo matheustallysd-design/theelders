@@ -19,6 +19,8 @@ export type SlotStyle = {
   ls?: number | undefined;
   anim?: "fade" | "rise" | "pulse" | "shake" | undefined;
   border?: string | undefined;
+  /** Conteúdo guardado como HTML seguro (formatação por trecho). */
+  rich?: boolean | undefined;
 };
 
 export const SHADOWS = { soft: "0 6px 18px rgb(0 0 0 / .55)", hard: "5px 5px 0 #e0313f", glow: "0 0 18px #3fd6e8" } as const;

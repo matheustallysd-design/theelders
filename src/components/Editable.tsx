@@ -2,11 +2,12 @@ import { mediaUrl } from "@/lib/mediaUrl";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Replace, Bold, Italic, AlignLeft, AlignCenter, AlignRight, RotateCw, ZoomIn, ZoomOut, Sparkles, Square, Undo2 } from "lucide-react";
+import { Replace, RotateCw, ZoomIn, ZoomOut, Square } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { MediaPicker } from "./MediaPicker";
-import { useAnchorPos } from "./useAnchorPos";
+import { setEditorTarget } from "@/lib/editorStore";
+import { plainToHtml, sanitizeRich } from "@/lib/richText";
 import { slotTextCss, slotImgCss, FILTERS, type SlotStyle } from "@/lib/slotStyle";
 
 type Slot = { content: string; src: string | null; pos: string; kind: string; style: SlotStyle };
@@ -35,77 +36,34 @@ function useSaveSlot() {
   };
 }
 
-const SIZES: SlotStyle["size"][] = ["sm", "md", "lg", "xl"];
-const SIZE_L = { sm: "P", md: "M", lg: "G", xl: "GG" } as const;
-const COLORS = ["", "#e0313f", "#3fd6e8", "#e8b84a", "#f4ecd8", "#9b6bff"];
-const FONTS: [NonNullable<SlotStyle["font"]>, string][] = [["", "Padrão"], ["manga", "Mangá"], ["title", "Título"], ["body", "Texto"]];
 
-/** Texto único editável (somente administradores no modo edição), com barra de estilo. */
+/** Texto único editável (somente administradores no modo edição). As opções ficam na faixa do topo. */
 export function EText({ id, text, className, style }: { id: string; text: string; className?: string; style?: CSSProperties }) {
   const { editMode } = useAuth();
   const { data } = useSlots();
   const save = useSaveSlot();
-  const [open, setOpen] = useState(false);
   const cur = data?.[id];
   const value = cur?.content ?? text;
   const st = cur?.style ?? {};
+  const html = st.rich ? sanitizeRich(value) : plainToHtml(value);
   const css = { whiteSpace: "pre-line" as const, ...style, ...slotTextCss(st) };
-  if (!editMode) return <span className={className} style={css}>{value}</span>;
+  if (!editMode) return st.rich
+    ? <span className={className} style={css} dangerouslySetInnerHTML={{ __html: html }} />
+    : <span className={className} style={css}>{value}</span>;
   const setSt = (p: Partial<SlotStyle>) => save(id, { kind: "text", content: value, src: null, pos: "50% 50%", style: { ...st, ...p } });
-  const keep = (e: React.SyntheticEvent) => { e.preventDefault(); e.stopPropagation(); };
+  const reset = cur ? async () => { await supabase.from("content_blocks").delete().eq("page", `slot-${id}`); location.reload(); } : undefined;
   return (
-    <span className="ed-slot-wrap">
-      <span className={`ed-slot ${className ?? ""}`} style={css} contentEditable suppressContentEditableWarning
-        onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-        onFocus={() => setOpen(true)}
-        onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), (e.currentTarget as HTMLElement).blur())}
-        onBlur={(e) => { setOpen(false); const v = e.currentTarget.innerText; if (v !== value) save(id, { kind: "text", content: v, src: null, pos: "50% 50%", style: st }); }}>
-        {value}
-      </span>
-      {open && (
-        <MiniPanel keep={keep}>
-          {SIZES.map((s) => s && <button key={s} className={st.size === s ? "on" : ""} onMouseDown={keep} onClick={() => setSt({ size: st.size === s ? undefined : s })}>{SIZE_L[s]}</button>)}
-          <i />
-          <button className={st.bold ? "on" : ""} onClick={() => setSt({ bold: !st.bold })}><Bold size={13} /></button>
-          <button className={st.italic ? "on" : ""} onClick={() => setSt({ italic: !st.italic })}><Italic size={13} /></button>
-          <button className={st.glow ? "on" : ""} title="Brilho" onClick={() => setSt({ glow: !st.glow })}><Sparkles size={13} /></button>
-          <i />
-          <button onClick={() => setSt({ align: "left" })}><AlignLeft size={13} /></button>
-          <button onClick={() => setSt({ align: "center" })}><AlignCenter size={13} /></button>
-          <button onClick={() => setSt({ align: "right" })}><AlignRight size={13} /></button>
-          <i />
-          {COLORS.map((c) => <button key={c || "d"} className="ed-sw" title={c ? c : "Cor original"} style={{ background: c || "transparent" }} onClick={() => setSt({ color: c || undefined })}>{c ? "" : "×"}</button>)}
-          <label className="ed-sw ed-sw-free" title="Escolher cor"><input type="color" value={st.color ?? "#ffffff"} onChange={(e) => setSt({ color: e.target.value })} /></label>
-          <i />
-          <select value={st.font ?? ""} onChange={(e) => setSt({ font: (e.target.value || undefined) as SlotStyle["font"] })}>{FONTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-          <select value={st.lh ?? ""} title="Espaço entre linhas" onChange={(e) => setSt({ lh: e.target.value ? Number(e.target.value) : undefined })}>
-            <option value="">Linhas</option><option value="1">1,0</option><option value="1.3">1,3</option><option value="1.6">1,6</option><option value="2">2,0</option>
-          </select>
-          <i />
-          <select value={st.shadow ?? ""} title="Sombra" onChange={(e) => setSt({ shadow: (e.target.value || undefined) as SlotStyle["shadow"] })}>
-            <option value="">Sombra</option><option value="soft">Suave</option><option value="hard">Mangá</option><option value="glow">Neon</option>
-          </select>
-          <label className="ed-sw ed-sw-free" title="Cor de fundo"><input type="color" value={st.bg ?? "#000000"} onChange={(e) => setSt({ bg: e.target.value, pad: st.pad ?? 8 })} /></label>
-          {st.bg && <button title="Tirar fundo" onClick={() => setSt({ bg: undefined, pad: undefined })}>Sem fundo</button>}
-          <select value={st.pad ?? ""} title="Espaço interno" onChange={(e) => setSt({ pad: e.target.value ? Number(e.target.value) : undefined })}>
-            <option value="">Espaço</option><option value="4">Pequeno</option><option value="10">Médio</option><option value="20">Grande</option>
-          </select>
-          <select value={st.ls ?? ""} title="Espaço entre letras" onChange={(e) => setSt({ ls: e.target.value ? Number(e.target.value) : undefined })}>
-            <option value="">Letras</option><option value="1">Leve</option><option value="3">Médio</option><option value="6">Largo</option>
-          </select>
-          <select value={st.anim ?? ""} title="Animação" onChange={(e) => setSt({ anim: (e.target.value || undefined) as SlotStyle["anim"] })}>
-            <option value="">Animação</option><option value="fade">Surgir</option><option value="rise">Subir</option><option value="pulse">Pulsar</option><option value="shake">Tremer</option>
-          </select>
-          {cur && <button title="Voltar ao original" onClick={async () => { await supabase.from("content_blocks").delete().eq("page", `slot-${id}`); location.reload(); }}><Undo2 size={13} /></button>}
-        </MiniPanel>
-      )}
-    </span>
+    <span className={`ed-slot ${className ?? ""}`} style={css} contentEditable suppressContentEditableWarning
+      dangerouslySetInnerHTML={{ __html: html }}
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+      onFocus={() => setEditorTarget({ type: "slot", id, st, setSt, reset })}
+      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); document.execCommand("insertLineBreak"); } }}
+      onBlur={(e) => {
+        if ((e.relatedTarget as HTMLElement | null)?.closest(".ed-ribbon")) return;
+        const v = sanitizeRich(e.currentTarget.innerHTML);
+        if (v !== html) save(id, { kind: "text", content: v, src: null, pos: "50% 50%", style: { ...st, rich: true } });
+      }} />
   );
-}
-
-function MiniPanel({ keep, children }: { keep: (e: React.SyntheticEvent) => void; children: ReactNode }) {
-  const a = useAnchorPos<HTMLSpanElement>((p) => p.parentElement?.querySelector<HTMLElement>(".ed-slot") ?? null);
-  return <span ref={a.ref} style={a.style} className="ed-mini ed-float" onMouseDown={keep} onClick={(e) => e.stopPropagation()}>{children}</span>;
 }
 
 /** Imagem/vídeo único editável. Devolve src/pos atuais, estilos visuais (filtro, giro, cantos, zoom) e o editor (colocar dentro de elemento com position:relative). */

@@ -43,6 +43,9 @@ import { mk, type Block } from "@/lib/blocks";
 import { MediaPicker, type MediaType } from "./MediaPicker";
 import { Glossed } from "./Glossary";
 import { useAnchorPos } from "./useAnchorPos";
+import { TransformBox } from "./TransformBox";
+import { getEditorTarget, setEditorTarget } from "@/lib/editorStore";
+import { plainToHtml, sanitizeRich } from "@/lib/richText";
 
 const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
 
@@ -117,9 +120,6 @@ export function BlockPage({
   useEffect(() => {
     if (!editMode) setSel(null);
   }, [editMode]);
-  useEffect(() => {
-    setWriting(false);
-  }, [sel]);
 
   const apply = (next: Block[]) => {
     setHistory((h) => [...h.slice(-49), blocks]);
@@ -220,7 +220,7 @@ export function BlockPage({
     if (!editMode) return;
     const down = (e: PointerEvent) => {
       const t = e.target as HTMLElement;
-      if (t.closest(".ed-tools") || t.closest(".ed-bar") || t.closest(".ed-grip") || t.closest(".ed-resize"))
+      if (t.closest(".ed-tools") || t.closest(".ed-ribbon") || t.closest(".mg-picker") || t.closest(".ed-bar") || t.closest(".ed-grip") || t.closest(".ed-resize"))
         return;
       if (!t.closest(".bk")) {
         setSel(null);
@@ -246,6 +246,21 @@ export function BlockPage({
   }, [editMode, dirty, blocks, history]);
 
   const selected = blocks.find((b) => b.id === sel);
+  const updateRef = useRef(update);
+  updateRef.current = update;
+  useEffect(() => {
+    if (editMode && selected) {
+      setEditorTarget({
+        type: "block",
+        b: selected,
+        update: (p) => updateRef.current(selected.id, p),
+        replace: () => setPicker({ mode: "replace", id: selected.id, type: selected.kind === "audio" ? "audio" : "visual" }),
+      });
+    } else {
+      const t = getEditorTarget();
+      if (t?.type === "block") setEditorTarget(null);
+    }
+  }, [editMode, selected]);
 
   return (
     <div ref={ref} className={`bk-page ${editMode ? "editing" : ""} ${className ?? ""}`}>
@@ -259,8 +274,9 @@ export function BlockPage({
           dropPos={dragTarget?.id === b.id ? dragTarget.pos : null}
           onSelect={() => {
             if (!editMode) return;
-            if (sel === b.id) setWriting(true);
-            else setSel(b.id);
+            const textual = b.kind === "text" || b.kind === "quote" || b.kind === "sfx" || b.kind === "shape";
+            setSel(b.id);
+            setWriting(textual);
           }}
           onOpen={(src) => !editMode && setLightbox(src)}
           onChange={(p) => update(b.id, p)}
@@ -356,6 +372,10 @@ export function BlockPage({
             >
               <ImagePlus size={15} /> Imagem
             </button>
+            <button title="Adicionar forma (retângulo, balão, estrela...)" onClick={() => {
+              const b = mk({ kind: "shape", shape: "bubble", content: "Escreva aqui...", fill: "#f4ecd8", stroke: "#0b0b0d", strokeW: 3, width: 60, align: "center" });
+              apply([...blocks, b]); setSel(b.id); setWriting(true);
+            }}><Square size={15} /> Forma</button>
             <button
               onClick={() => setPicker({ mode: "add", id: blocks[blocks.length - 1]?.id ?? "end", type: "audio" })}
               title="Adicionar áudio ou dublagem"
@@ -468,6 +488,55 @@ function BlockView({
           marginRight: b.align === "center" ? "auto" : undefined,
         }
       : {};
+  const wrap = b.wrap ?? "inline";
+  const layered = wrap === "behind" || wrap === "front";
+  const visual = b.kind === "image" || b.kind === "video" || b.kind === "shape";
+  const boxFx: CSSProperties = visual
+    ? {
+        ...(b.opacity !== undefined && b.opacity < 1 ? { opacity: b.opacity } : {}),
+        ...(b.rot || b.x || b.y ? { transform: `translate(${b.x ?? 0}px, ${b.y ?? 0}px) rotate(${b.rot ?? 0}deg)` } : {}),
+        ...(wrap === "square-left" ? { float: "left" as const, marginRight: 22, width: `${Math.min(b.width, 70)}%` } : {}),
+        ...(wrap === "square-right" ? { float: "right" as const, marginLeft: 22, width: `${Math.min(b.width, 70)}%` } : {}),
+      }
+    : {};
+  /** Embala o item: no fluxo normal, ou numa camada atrás/na frente do texto. */
+  const shell = (body: React.ReactNode, extraCls = "", extraStyle: CSSProperties = {}, Tag: "figure" | "div" = "div") => {
+    if (layered) {
+      return (
+        <div className={`${cls} bk-layer bk-layer-${wrap}`} style={{ zIndex: wrap === "behind" ? -1 + (b.z ?? 0) : 3 + (b.z ?? 0) }} {...dnd}>
+          {handles}
+          <Tag ref={hostRef as never} className={`bk-layer-box ${extraCls}`} style={{ width: `${b.width}%`, marginLeft: b.align === "center" ? `${(100 - b.width) / 2}%` : b.align === "right" ? `${100 - b.width}%` : 0, ...boxFx, ...extraStyle }} onClick={onSelect} onDoubleClick={onDbl}>
+            {body}
+            {editing && selected && <TransformBox host={hostRef} b={b} onChange={onChange} movable />}
+          </Tag>
+        </div>
+      );
+    }
+    return (
+      <Tag ref={hostRef as never} className={`${cls} ${extraCls}`} style={{ ...style, ...boxFx, ...extraStyle }} onClick={onSelect} onDoubleClick={onDbl} {...dnd}>
+        {handles}
+        {body}
+        {editing && selected && visual && <TransformBox host={hostRef} b={b} onChange={onChange} movable={false} />}
+      </Tag>
+    );
+  };
+  const onDbl = () => { if (!editing && b.kind === "image" && b.src) onOpen(b.src); };
+  const richHtml = b.rich ? sanitizeRich(b.content) : plainToHtml(b.content);
+  const textProps = (cn: string, st: CSSProperties) => ({
+    className: cn,
+    style: st,
+    contentEditable: writing,
+    suppressContentEditableWarning: true,
+    ref: (el: HTMLDivElement | null) => {
+      if (el && writing && document.activeElement !== el && !el.contains(document.activeElement)) el.focus();
+    },
+    onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" && !e.shiftKey && b.kind !== "text") { e.preventDefault(); document.execCommand("insertLineBreak"); } },
+    onBlur: (e: React.FocusEvent<HTMLDivElement>) => {
+      if ((e.relatedTarget as HTMLElement | null)?.closest(".ed-ribbon")) return;
+      const v = sanitizeRich(e.currentTarget.innerHTML);
+      if (v !== richHtml) onChange({ content: v, rich: true });
+    },
+  });
   const txtStyle: CSSProperties = {
     fontWeight: b.bold ? 700 : undefined,
     fontStyle: b.italic ? "italic" : undefined,
@@ -617,16 +686,8 @@ function BlockView({
       if (moved) onChange({ pos: `${nx}% ${ny}%` });
     };
 
-    return (
-      <figure
-        ref={hostRef as React.RefObject<HTMLElement>}
-        className={cls}
-        style={style}
-        onClick={onSelect}
-        onDoubleClick={() => !editing && b.kind === "image" && b.src && onOpen(b.src)}
-        {...dnd}
-      >
-        {handles}
+    return shell(
+      <>
         <div className="bk-frame">
           {b.kind === "video" ? (
             <video
@@ -677,28 +738,48 @@ function BlockView({
             {b.caption || (editing ? "Legenda..." : "")}
           </figcaption>
         )}
-      </figure>
+      </>,
+      "",
+      {},
+      "figure",
+    );
+  }
+
+  if (b.kind === "shape") {
+    const sh = b.shape ?? "rect";
+    const shapeStyle: CSSProperties = {
+      background: b.fill ?? "#f4ecd8",
+      border: sh === "slash" || sh === "burst" ? undefined : `${b.strokeW ?? 0}px solid ${b.stroke ?? "transparent"}`,
+      borderRadius: sh === "circle" ? "50%" : sh === "bubble" ? 28 : b.radius ?? 0,
+      color: b.color === "default" ? "#0b0b0d" : undefined,
+      ...(b.stroke && (sh === "slash" || sh === "burst") ? { filter: `drop-shadow(0 0 0 ${b.stroke}) drop-shadow(${b.strokeW ?? 0}px 0 0 ${b.stroke}) drop-shadow(0 ${b.strokeW ?? 0}px 0 ${b.stroke})` } : {}),
+    };
+    const editable = writing;
+    return shell(
+      <div className={`bk-shape-box bk-shape-${sh}`} style={shapeStyle}>
+        {editable ? (
+          <div {...textProps("bk-shape-text", txtStyle)} dangerouslySetInnerHTML={{ __html: richHtml }} />
+        ) : (
+          <div className="bk-shape-text" style={txtStyle} dangerouslySetInnerHTML={{ __html: richHtml }} />
+        )}
+        {sh === "bubble" && <span className="bk-shape-tail" style={{ background: b.fill ?? "#f4ecd8", borderColor: b.stroke ?? "transparent", borderWidth: b.strokeW ?? 0 }} />}
+      </div>,
+      "bk-shape",
     );
   }
 
   return (
     <div ref={hostRef as React.RefObject<HTMLDivElement>} className={cls} style={style} onClick={onSelect} {...dnd}>
       {handles}
-      <div
-        className={b.kind === "quote" ? "mg-bubble" : b.kind === "sfx" ? "mg-sfx bk-sfx-t" : "bk-text"}
-        style={txtStyle}
-        contentEditable={writing}
-        suppressContentEditableWarning
-        ref={(el) => {
-          if (el && writing && document.activeElement !== el) el.focus();
-        }}
-        onBlur={(e) => {
-          const v = e.currentTarget.innerText;
-          if (v !== b.content) onChange({ content: v });
-        }}
-      >
-        {writing || editing || b.kind !== "text" ? b.content : <Glossed text={b.content} />}
-      </div>
+      {editing ? (
+        <div {...textProps(b.kind === "quote" ? "mg-bubble" : b.kind === "sfx" ? "mg-sfx bk-sfx-t" : "bk-text", txtStyle)} dangerouslySetInnerHTML={{ __html: richHtml }} />
+      ) : b.rich ? (
+        <div className={b.kind === "quote" ? "mg-bubble" : b.kind === "sfx" ? "mg-sfx bk-sfx-t" : "bk-text"} style={txtStyle} dangerouslySetInnerHTML={{ __html: richHtml }} />
+      ) : (
+        <div className={b.kind === "quote" ? "mg-bubble" : b.kind === "sfx" ? "mg-sfx bk-sfx-t" : "bk-text"} style={txtStyle}>
+          {b.kind !== "text" ? b.content : <Glossed text={b.content} />}
+        </div>
+      )}
     </div>
   );
 }

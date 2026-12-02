@@ -12,7 +12,8 @@ export type BlockKind =
   | "divider"
   | "audio"
   | "spacer"
-  | "button";
+  | "button"
+  | "shape";
 
 export type Block = {
   id: string;
@@ -33,6 +34,21 @@ export type Block = {
   audioMode?: "bgm" | "voice";
   label?: string;
   volume?: number;
+  /** Texto com formatação por trecho (HTML seguro). */
+  rich?: boolean;
+  /** Imagem/forma: giro em graus, transparência 0-1, posição em camadas. */
+  rot?: number;
+  opacity?: number;
+  wrap?: "inline" | "behind" | "front" | "square-left" | "square-right";
+  z?: number;
+  x?: number;
+  y?: number;
+  /** Forma */
+  shape?: "rect" | "circle" | "bubble" | "slash" | "burst";
+  fill?: string;
+  stroke?: string;
+  strokeW?: number;
+  radius?: number;
 };
 
 // =====================================================

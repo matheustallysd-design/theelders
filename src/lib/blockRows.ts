@@ -8,14 +8,12 @@ export type BlockRow = {
   width: number; color: string; font: string; frame: string; style: unknown;
 };
 
-type Extra = Pick<Block, "caption" | "audioMode" | "label" | "volume">;
+const EXTRA_KEYS = ["caption", "audioMode", "label", "volume", "rich", "rot", "opacity", "wrap", "z", "x", "y", "shape", "fill", "stroke", "strokeW", "radius"] as const;
+type Extra = Partial<Pick<Block, (typeof EXTRA_KEYS)[number]>>;
 
 export function blockToRow(b: Block, page: string, position: number): BlockRow {
-  const extra: Extra = {};
-  if (b.caption !== undefined) extra.caption = b.caption;
-  if (b.audioMode !== undefined) extra.audioMode = b.audioMode;
-  if (b.label !== undefined) extra.label = b.label;
-  if (b.volume !== undefined) extra.volume = b.volume;
+  const extra: Record<string, unknown> = {};
+  for (const k of EXTRA_KEYS) if (b[k] !== undefined) extra[k] = b[k];
   return {
     page, position, kind: b.kind, content: b.content ?? "", src: b.src, pos: b.pos,
     zoom: Math.round(b.zoom), align: b.align, bold: b.bold, italic: b.italic, size: b.size,
@@ -30,9 +28,6 @@ export function rowToBlock(r: BlockRow): Block {
     pos: r.pos, zoom: r.zoom, align: r.align as Block["align"], bold: r.bold, italic: r.italic,
     size: r.size as Block["size"], width: r.width, color: r.color as Block["color"],
     font: r.font as Block["font"], frame: r.frame as Block["frame"],
-    ...(st.caption !== undefined && { caption: st.caption }),
-    ...(st.audioMode !== undefined && { audioMode: st.audioMode }),
-    ...(st.label !== undefined && { label: st.label }),
-    ...(st.volume !== undefined && { volume: st.volume }),
+    ...Object.fromEntries(EXTRA_KEYS.filter((k) => st[k] !== undefined).map((k) => [k, st[k]])),
   };
 }

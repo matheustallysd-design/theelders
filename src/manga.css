@@ -310,3 +310,44 @@ body .ed-float{max-height:min(70vh,calc(100vh - 90px));box-shadow:0 10px 30px rg
 .mg-strip-panel.ed-editing:hover{transform:none}
 .mg-strip-panel.ed-editing .ed-img-bar{opacity:1}
 .ed-modal{z-index:200}
+
+/* ===== Faixa de ferramentas estilo Word (Modo edição) ===== */
+.ed-ribbon{position:sticky;top:82px;z-index:45;display:flex;align-items:stretch;gap:0;overflow-x:auto;background:#f4ecd8;color:#17130d;border-bottom:3px solid var(--blood);box-shadow:0 6px 18px rgb(0 0 0 / .45);padding:6px 10px;font:12px Inter,sans-serif;scrollbar-width:thin}
+.ed-rb-group{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:0 10px;border-right:1px solid #cbbf9f;flex:none}
+.ed-rb-group:last-of-type{border-right:0}
+.ed-rb-row{display:flex;align-items:center;gap:3px;flex-wrap:nowrap}
+.ed-rb-title{font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:#7a6c4e;margin-top:3px}
+.ed-ribbon button,.ed-ribbon select,.ed-rb-color,.ed-rb-range{height:30px;min-width:30px;display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#fffaf0;border:1px solid #d8cba8;color:#17130d;border-radius:4px;padding:0 7px;font:12px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.ed-ribbon button:hover,.ed-rb-color:hover{background:#ffe9b8;border-color:var(--gold)}
+.ed-ribbon button.on{background:#17130d;color:#f4ecd8;border-color:#17130d}
+.ed-rb-color{position:relative;font-weight:800}
+.ed-rb-color input{width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer}
+.ed-rb-range input{width:80px;accent-color:var(--blood)}
+.ed-rb-hint{align-self:center;padding:0 14px;color:#7a6c4e;font-size:12px;white-space:nowrap}
+.ed-slot:focus{outline:2px solid var(--arcane);outline-offset:3px}
+@media(max-width:760px){.ed-ribbon{position:fixed;top:auto;bottom:0;left:0;right:0;border-bottom:0;border-top:3px solid var(--blood)}}
+
+/* Moldura com alças */
+.ed-tb{position:absolute;inset:-6px;border:2px solid var(--arcane);pointer-events:none;z-index:6}
+.ed-tb-h{position:absolute;width:14px;height:14px;background:#fff;border:2px solid var(--arcane);pointer-events:auto;touch-action:none}
+.ed-tb-h.nw{left:-8px;top:-8px;cursor:nwse-resize}.ed-tb-h.ne{right:-8px;top:-8px;cursor:nesw-resize}
+.ed-tb-h.sw{left:-8px;bottom:-8px;cursor:nesw-resize}.ed-tb-h.se{right:-8px;bottom:-8px;cursor:nwse-resize}
+.ed-tb-rot{position:absolute;left:50%;top:-38px;transform:translateX(-50%);width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--arcane);display:grid;place-items:center;color:#17130d;pointer-events:auto;cursor:grab;touch-action:none}
+.ed-tb-rot::after{content:"";position:absolute;top:22px;left:50%;width:2px;height:14px;background:var(--arcane)}
+.ed-tb-move{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:var(--arcane);color:#0b0b0d;display:grid;place-items:center;pointer-events:auto;cursor:move;touch-action:none}
+
+/* Camadas: atrás / na frente do texto */
+.bk-page{isolation:isolate}
+.bk-layer{height:0;margin:0!important;overflow:visible}
+.bk-layer-box{position:absolute;top:0;left:0}
+.bk-layer-behind .bk-layer-box{pointer-events:auto}
+.editing .bk-layer{outline:none!important}
+.bk-layer>.ed-grip{position:absolute;top:-4px;z-index:7}
+
+/* Formas */
+.bk-shape-box{position:relative;min-height:110px;padding:26px 30px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700}
+.bk-shape-circle{aspect-ratio:1;padding:18%}
+.bk-shape-slash{clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);padding:22px 48px}
+.bk-shape-burst{aspect-ratio:1.4;padding:16% 18%;clip-path:polygon(50% 0,61% 22%,85% 8%,77% 33%,100% 40%,79% 56%,94% 82%,66% 74%,58% 100%,45% 78%,22% 96%,25% 70%,0 64%,20% 48%,4% 22%,30% 26%)}
+.bk-shape-text{width:100%;outline:none;font-size:1.05em;line-height:1.4}
+.bk-shape-tail{position:absolute;left:18%;bottom:-16px;width:28px;height:28px;transform:rotate(45deg) skew(10deg,10deg);border-style:solid;border-top:0!important;border-left:0!important}

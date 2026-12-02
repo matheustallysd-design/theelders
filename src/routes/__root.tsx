@@ -1,4 +1,5 @@
 import { SiteMusic } from "@/components/SiteMusic";
+import { EditorRibbon } from "@/components/EditorRibbon";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -133,6 +134,7 @@ function RootComponent() {
       <AuthProvider>
         <div className="app-shell">
           <SiteHeader />
+          <EditorRibbon />
           <Outlet />
           <SiteFooter />
           <SiteMusic />
