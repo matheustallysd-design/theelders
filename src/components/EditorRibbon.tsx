@@ -111,7 +111,7 @@ export function EditorRibbon() {
           {b.kind !== "shape" && blk?.replace && <Btn title="Trocar imagem" onClick={blk.replace}><Replace size={15} /> Trocar</Btn>}
           {b.kind === "shape" && (
             <>
-              <select aria-label="Tipo de forma" value={b.shape ?? "rect"} onChange={(e) => up({ shape: e.target.value as Block["shape"] })}>
+              <select aria-label="Tipo de forma" value={b.shape ?? "rect"} onChange={(e) => up({ shape: e.target.value as NonNullable<Block["shape"]> })}>
                 <option value="rect">Retângulo</option><option value="circle">Círculo</option><option value="bubble">Balão de fala</option><option value="slash">Faixa inclinada</option><option value="burst">Estrela de impacto</option>
               </select>
               <label className="ed-rb-color" title="Preenchimento">Cor<input type="color" aria-label="Preenchimento" value={b.fill ?? "#f4ecd8"} onChange={(e) => up({ fill: e.target.value })} /></label>
@@ -126,7 +126,7 @@ export function EditorRibbon() {
               )}
             </>
           )}
-          <select aria-label="Quebra de texto" value={b.wrap ?? "inline"} onChange={(e) => up({ wrap: e.target.value as Block["wrap"], ...(e.target.value !== "inline" && b.width === 100 ? { width: 45 } : {}) })}>
+          <select aria-label="Quebra de texto" value={b.wrap ?? "inline"} onChange={(e) => up({ wrap: e.target.value as NonNullable<Block["wrap"]>, ...(e.target.value !== "inline" && b.width === 100 ? { width: 45 } : {}) })}>
             <option value="inline">Alinhado com o texto</option>
             <option value="square-left">Quadrado (à esquerda)</option>
             <option value="square-right">Quadrado (à direita)</option>
