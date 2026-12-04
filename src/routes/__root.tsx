@@ -1,4 +1,5 @@
 import { SiteMusic } from "@/components/SiteMusic";
+import { SceneAudioBar } from "@/components/SceneAudioBar";
 import { EditorRibbon } from "@/components/EditorRibbon";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -138,6 +139,7 @@ function RootComponent() {
           <Outlet />
           <SiteFooter />
           <SiteMusic />
+          <SceneAudioBar />
         </div>
         <Toaster />
       </AuthProvider>

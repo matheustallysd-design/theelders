@@ -351,3 +351,13 @@ body .ed-float{max-height:min(70vh,calc(100vh - 90px));box-shadow:0 10px 30px rg
 .bk-shape-burst{aspect-ratio:1.4;padding:16% 18%;clip-path:polygon(50% 0,61% 22%,85% 8%,77% 33%,100% 40%,79% 56%,94% 82%,66% 74%,58% 100%,45% 78%,22% 96%,25% 70%,0 64%,20% 48%,4% 22%,30% 26%)}
 .bk-shape-text{width:100%;outline:none;font-size:1.05em;line-height:1.4}
 .bk-shape-tail{position:absolute;left:18%;bottom:-16px;width:28px;height:28px;transform:rotate(45deg) skew(10deg,10deg);border-style:solid;border-top:0!important;border-left:0!important}
+
+/* Som das cenas */
+.scene-audio-bar { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; gap: 6px; max-width: calc(100vw - 32px); padding: 6px 10px; background: #0b0b10ee; color: #f3ead3; border: 2px solid #d4a73a; border-radius: 999px; box-shadow: 4px 4px 0 #000; font-size: 13px; }
+.scene-audio-bar .sab-btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px; background: transparent; color: inherit; }
+.scene-audio-bar .sab-btn:hover { background: #ffffff1a; }
+.scene-audio-bar .sab-unlock { background: #d4a73a; color: #0b0b10; font-weight: 700; }
+.scene-audio-bar .sab-now { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 220px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bk-audio-card { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 2px solid #d4a73a; background: #0b0b10cc; color: #f3ead3; box-shadow: 4px 4px 0 #000; }
+.bk-audio-card button { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+@media (max-width: 720px) { .scene-audio-bar { bottom: 72px; right: 8px; } }
