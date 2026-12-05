@@ -41,3 +41,7 @@ use the editor.
 - The media bucket stays private (workspace blocks public buckets); uploaded files are served through /api/public/media/<path> and stored URLs pass through mediaUrl when rendered.
 - Text formatting lives in the top EditorRibbon (src/components/EditorRibbon.tsx) driven by the editorStore target; per-range formatting is stored as HTML and must pass sanitizeRich (src/lib/richText.ts) both when saving and rendering, so stored text never runs code.
 - Block layout extras (rich, rot, opacity, wrap, z, x, y, shape fields) live in the row's style JSON via EXTRA_KEYS in blockRows, so no schema change is needed for new visual options.
+
+## Scene audio
+- Coordinate scene music and narration through sceneAudio and a single SceneAudioBar mounted in the root; shared playback avoids overlapping voices and ducks site music only after scene playback succeeds.
+- Persist per-block autoplay in the existing style JSON; enable it for new narration only, preserving the behavior of previously saved audio.

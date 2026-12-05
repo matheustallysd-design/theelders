@@ -11,3 +11,12 @@
 - [x] Música de fundo do site (admin escolhe no Modo edição, todos ouvem).
 - [x] Painel lateral fixo e novas opções (sombra, fundo, espaço, letras, borda, animação).
 - [ ] Tudo editável + mais opções.
+
+# Novidades solicitadas — começar pelo som das cenas
+- [ ] Trilha e dublagem por cena: edição, reprodução e teste de salvar/recarregar.
+- [ ] Respostas nas avaliações (próxima etapa, fora da entrega atual).
+- [ ] Mapa do Abismo (próxima etapa, fora da entrega atual).
+- [ ] Galeria de artes (próxima etapa, fora da entrega atual).
+- [ ] Aviso de novo capítulo (próxima etapa, fora da entrega atual).
+- [ ] Perfil do leitor (próxima etapa, fora da entrega atual).
+- [ ] Linha do tempo do mundo (próxima etapa, fora da entrega atual).

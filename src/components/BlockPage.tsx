@@ -46,6 +46,8 @@ import { useAnchorPos } from "./useAnchorPos";
 import { TransformBox } from "./TransformBox";
 import { getEditorTarget, setEditorTarget } from "@/lib/editorStore";
 import { plainToHtml, sanitizeRich } from "@/lib/richText";
+import { sceneAudio } from "@/lib/sceneAudio";
+import { SceneAudioPlayer } from "./SceneAudioPlayer";
 
 const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
 
@@ -85,10 +87,12 @@ export function BlockPage({
   page,
   defaults,
   className,
+  sceneMode,
 }: {
   page: string;
   defaults: () => Block[];
   className?: string;
+  sceneMode?: "single" | "continuous";
 }) {
   const qc = useQueryClient();
   const { editMode } = useAuth();
@@ -103,7 +107,7 @@ export function BlockPage({
   const [writing, setWriting] = useState(false);
   const [dragTarget, setDragTarget] = useState<{ id: string; pos: "top" | "bottom" } | null>(null);
   const dragId = useRef<string | null>(null);
-  const [picker, setPicker] = useState<null | { mode: "replace" | "add"; id: string; type?: MediaType | "visual" }>(null);
+  const [picker, setPicker] = useState<null | { mode: "replace" | "add"; id: string; type?: MediaType | "visual"; audioMode?: "bgm" | "voice" }>(null);
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const ref = useReveal();
@@ -111,6 +115,30 @@ export function BlockPage({
   const def = useMemo(() => defaults(), [page]);
   const blocks = draft ?? q.data ?? def;
   const dirty = draft !== null;
+  const soundtrack = blocks.find((b) => b.kind === "audio" && b.audioMode === "bgm" && b.src);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !sceneMode || editMode || !soundtrack?.src) return;
+    const track = { id: `${page}:${soundtrack.id}`, page, src: soundtrack.src,
+      label: soundtrack.label || "Trilha da cena", volume: soundtrack.volume ?? 0.8 };
+    if (sceneMode === "single") {
+      sceneAudio.enterScene(page, track);
+      return () => sceneAudio.leaveScene(page);
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) sceneAudio.enterScene(page, track);
+      else sceneAudio.leaveScene(page);
+    }, { rootMargin: "-35% 0px -35% 0px", threshold: 0 });
+    observer.observe(el);
+    return () => { observer.disconnect(); sceneAudio.leaveScene(page); };
+  }, [page, sceneMode, editMode, soundtrack?.id, soundtrack?.src, soundtrack?.label, soundtrack?.volume]);
+  const hasAudio = blocks.some((b) => b.kind === "audio" && b.src);
+  useEffect(() => {
+    if (sceneMode && hasAudio) sceneAudio.enterPage(page);
+    return () => sceneAudio.leavePage(page);
+  }, [page, sceneMode, hasAudio]);
+  useEffect(() => { if (editMode) sceneAudio.stopVoice(); }, [editMode]);
+
 
   useEffect(() => {
     setDraft(null);
@@ -268,6 +296,8 @@ export function BlockPage({
         <BlockView
           key={b.id}
           b={b}
+          page={page}
+          automatic={!!sceneMode}
           editing={editMode}
           selected={sel === b.id}
           writing={writing && sel === b.id}
@@ -376,12 +406,11 @@ export function BlockPage({
               const b = mk({ kind: "shape", shape: "bubble", content: "Escreva aqui...", fill: "#f4ecd8", stroke: "#0b0b0d", strokeW: 3, width: 60, align: "center" });
               apply([...blocks, b]); setSel(b.id); setWriting(true);
             }}><Square size={15} /> Forma</button>
-            <button
-              onClick={() => setPicker({ mode: "add", id: blocks[blocks.length - 1]?.id ?? "end", type: "audio" })}
-              title="Adicionar áudio ou dublagem"
-            >
-              <Headphones size={15} /> Áudio
-            </button>
+            <div className="ed-scene-sound" role="group" aria-label="Som da cena">
+              <span>Som da cena</span>
+              <Button variant="ghost" size="sm" title="Escolher trilha da cena" onClick={() => setPicker({ mode: soundtrack ? "replace" : "add", id: soundtrack?.id ?? "end", type: "audio", audioMode: "bgm" })}><Headphones size={15} /> Trilha da cena</Button>
+              <Button variant="ghost" size="sm" title="Adicionar dublagem" onClick={() => setPicker({ mode: "add", id: sel ?? blocks.at(-1)?.id ?? "end", type: "audio", audioMode: "voice" })}><Headphones size={15} /> Dublagem</Button>
+            </div>
             <button onClick={undo} disabled={!history.length} title="Desfazer (Ctrl+Z)">
               <Undo2 size={15} />
             </button>
@@ -404,7 +433,7 @@ export function BlockPage({
               if (picker.type === "audio") {
                 update(picker.id, {
                   src: url,
-                  audioMode: kind === "bgm" ? "bgm" : "voice",
+                  audioMode: picker.audioMode ?? blocks.find((b) => b.id === picker.id)?.audioMode ?? "voice",
                   ...(label ? { label } : {}),
                 });
               } else {
@@ -416,8 +445,9 @@ export function BlockPage({
                 const b = mk({
                   kind: "audio",
                   src: url,
-                  audioMode: kind === "bgm" ? "bgm" : "voice",
-                  label: label || (kind === "bgm" ? "Trilha Sonora" : "Dublagem"),
+                  audioMode: picker.audioMode ?? "voice",
+                  autoplay: true,
+                  label: label || (picker.audioMode === "bgm" ? "Trilha da cena" : "Dublagem"),
                   volume: 0.8,
                 });
                 if (prev) insertAfter(prev.id, b);
@@ -452,6 +482,8 @@ export function BlockPage({
 
 function BlockView({
   b,
+  page,
+  automatic,
   editing,
   selected,
   writing,
@@ -465,6 +497,8 @@ function BlockView({
   onDrop,
 }: {
   b: Block;
+  page: string;
+  automatic: boolean;
   editing: boolean;
   selected: boolean;
   writing: boolean;
@@ -650,7 +684,7 @@ function BlockView({
     return (
       <div ref={hostRef as React.RefObject<HTMLDivElement>} className={`${cls} bk-audio-block`} style={style} onClick={onSelect} {...dnd}>
         {handles}
-        <MangaAudioPlayer b={b} editing={editing} onChange={onChange} />
+        <SceneAudioPlayer b={b} page={page} automatic={automatic} editing={editing} onChange={onChange} />
       </div>
     );
   }
@@ -999,127 +1033,3 @@ function Toolbar({
   );
 }
 
-function MangaAudioPlayer({
-  b,
-  editing,
-  onChange,
-}: {
-  b: Block;
-  editing: boolean;
-  onChange: (p: Partial<Block>) => void;
-}) {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [playing, setPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [muted, setMuted] = useState(false);
-
-  const isBgm = b.audioMode === "bgm";
-  const defaultLabel = isBgm ? "Trilha Sonora Original" : "Dublagem da Cena";
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.volume = b.volume ?? 0.8;
-  }, [b.volume]);
-
-  const toggle = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (playing) {
-      audio.pause();
-      setPlaying(false);
-    } else {
-      audio.play().then(() => setPlaying(true)).catch(() => {});
-    }
-  };
-
-  const onTimeUpdate = () => {
-    const audio = audioRef.current;
-    if (!audio || !audio.duration) return;
-    setProgress((audio.currentTime / audio.duration) * 100);
-  };
-
-  const onLoadedMetadata = () => {
-    const audio = audioRef.current;
-    if (audio) setDuration(audio.duration);
-  };
-
-  const onSeek = (e: React.MouseEvent<HTMLDivElement>) => {
-    const audio = audioRef.current;
-    if (!audio || !duration) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    audio.currentTime = pct * duration;
-    setProgress(pct * 100);
-  };
-
-  const formatTime = (secs: number) => {
-    const m = Math.floor(secs / 60);
-    const s = Math.floor(secs % 60);
-    return `${m}:${s.toString().padStart(2, "0")}`;
-  };
-
-  return (
-    <div className={`mg-audio-wrap ${isBgm ? "is-bgm" : "is-voice"}`}>
-      <audio
-        ref={audioRef}
-        src={b.src ?? undefined}
-        loop={isBgm}
-        onTimeUpdate={onTimeUpdate}
-        onLoadedMetadata={onLoadedMetadata}
-        onEnded={() => setPlaying(false)}
-      />
-      <div className="mg-audio-inner">
-        <button
-          className={`mg-audio-play ${playing ? "on" : ""}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            toggle();
-          }}
-          title={playing ? "Pausar" : "Ouvir"}
-        >
-          {playing ? <Pause size={18} /> : <Play size={18} />}
-        </button>
-
-        <div className="mg-audio-meta">
-          <div className="mg-audio-header">
-            <span className="mg-audio-badge">
-              {isBgm ? "♫ TRILHA SONORA" : "✦ DUBLAGEM"}
-            </span>
-            <span
-              className="mg-audio-title"
-              contentEditable={editing}
-              suppressContentEditableWarning
-              onBlur={(e) => onChange({ label: e.currentTarget.innerText })}
-            >
-              {b.label || defaultLabel}
-            </span>
-          </div>
-
-          <div className="mg-audio-track" onClick={onSeek}>
-            <div className="mg-audio-fill" style={{ width: `${progress}%` }} />
-          </div>
-
-          <div className="mg-audio-footer">
-            <small>
-              {formatTime((duration * progress) / 100)} / {formatTime(duration)}
-            </small>
-            <button
-              className="mg-audio-vol"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (audioRef.current) {
-                  audioRef.current.muted = !muted;
-                  setMuted(!muted);
-                }
-              }}
-            >
-              {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}

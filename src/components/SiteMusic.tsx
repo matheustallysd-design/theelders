@@ -6,6 +6,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useSlots } from "./Editable";
 import { MediaPicker } from "./MediaPicker";
+import { useSceneAudio } from "@/hooks/useSceneAudio";
+import { mixLevels, safeVolume } from "@/lib/sceneAudio";
+import { fadeAudio } from "@/lib/audioFade";
 
 const PREF = "the-elder:music";
 
@@ -21,9 +24,15 @@ export function SiteMusic() {
   const [playing, setPlaying] = useState(false);
   const [vol, setVol] = useState(vol0);
   const [picker, setPicker] = useState(false);
+  const scene = useSceneAudio();
+  const mix = mixLevels(scene);
 
   useEffect(() => { setVol(vol0); }, [vol0]);
-  useEffect(() => { if (ref.current) ref.current.volume = vol; }, [vol, src]);
+  useEffect(() => {
+    const audio = ref.current;
+    if (audio) return fadeAudio(audio, safeVolume(vol) * mix.site);
+    return undefined;
+  }, [vol, src, mix.site]);
 
   // Navegadores só liberam som após um toque do leitor: começa no primeiro clique, se ele não desligou.
   useEffect(() => {

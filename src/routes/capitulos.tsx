@@ -93,7 +93,7 @@ function Reader() {
             <div className="story-section-label">
               <span>✦</span> <EText id={`cap-scene-${section}-heading`} text={current.heading.toUpperCase()} />
             </div>
-            <BlockPage page={`cap01-s${section}`} defaults={() => sceneDefaults(section)} />
+            <BlockPage sceneMode="single" page={`cap01-s${section}`} defaults={() => sceneDefaults(section)} />
           </article>
           <div className="reader-controls">
             <button
@@ -121,7 +121,7 @@ function Reader() {
             <div className="story-section-label">
               <span>✦</span> {String(i + 1).padStart(2, "0")}. <EText id={`cap-scene-${i}-heading`} text={s.heading.toUpperCase()} />
             </div>
-            <BlockPage page={`cap01-s${i}`} defaults={() => sceneDefaults(i)} />
+            <BlockPage sceneMode="continuous" page={`cap01-s${i}`} defaults={() => sceneDefaults(i)} />
           </article>
         ))
       )}

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { activeBgm, mixLevels, sceneAudio } from "@/lib/sceneAudio";
+import { activeBgm, mixLevels, readAudioPrefs, safeVolume, sceneAudio } from "@/lib/sceneAudio";
 
 const t = (id: string) => ({ id, src: `/a/${id}.mp3`, label: id, volume: 0.8 });
 
@@ -17,13 +17,17 @@ describe("som das cenas", () => {
   it("a música do site some durante a trilha da cena", () => {
     expect(mixLevels(sceneAudio.get()).site).toBe(1);
     sceneAudio.enterScene("s1", t("a"));
+    sceneAudio.unlock();
+    sceneAudio.ready("bgm", true);
     expect(mixLevels(sceneAudio.get()).site).toBe(0);
   });
 
   it("a dublagem abaixa a trilha enquanto toca", () => {
     sceneAudio.enterScene("s1", t("a"));
     sceneAudio.reachVoice(t("v"));
-    expect(mixLevels(sceneAudio.get()).bgm).toBeLessThan(1);
+    sceneAudio.unlock();
+    sceneAudio.ready("voice", true);
+    expect(mixLevels(sceneAudio.get()).bgm).toBe(0.3);
     sceneAudio.endVoice();
     expect(mixLevels(sceneAudio.get()).bgm).toBe(1);
   });
@@ -45,5 +49,41 @@ describe("som das cenas", () => {
     sceneAudio.endVoice();
     sceneAudio.reachVoice(t("v"));
     expect(sceneAudio.get().voice).toBeNull();
+  });
+  it("não silencia a música do site antes do gesto do leitor", () => {
+    sceneAudio.enterScene("s1", t("a"));
+    expect(mixLevels(sceneAudio.get()).site).toBe(1);
+  });
+  it("mantém a música do site se a trilha falha", () => {
+    sceneAudio.unlock();
+    sceneAudio.enterScene("s1", t("a"));
+    sceneAudio.fail("bgm", "Falha");
+    expect(mixLevels(sceneAudio.get()).site).toBe(1);
+  });
+  it("respeita as preferências recuperadas de outra visita", () => {
+    expect(readAudioPrefs('{"bgm":false,"voice":false}')).toEqual({ bgm: false, voice: false });
+  });
+  it("não sobrepõe dublagens consecutivas", () => {
+    sceneAudio.reachVoice(t("a"));
+    sceneAudio.reachVoice(t("b"));
+    expect(sceneAudio.get().voice?.id).toBe("a");
+    sceneAudio.endVoice();
+    expect(sceneAudio.get().voice?.id).toBe("b");
+  });
+  it("para a dublagem ao sair da cena e remove falas pendentes", () => {
+    sceneAudio.reachVoice({ ...t("v"), page: "s1" });
+    sceneAudio.reachVoice({ ...t("next"), page: "s1" });
+    sceneAudio.leavePage("s1");
+    expect(sceneAudio.get().voice).toBeNull();
+    expect(sceneAudio.get().queue).toEqual([]);
+  });
+  it("não inicia uma fala automática enquanto o leitor pausou", () => {
+    sceneAudio.togglePlaying();
+    sceneAudio.reachVoice(t("v"));
+    expect(sceneAudio.get().voice).toBeNull();
+  });
+  it("limita o volume ao intervalo permitido pelo navegador", () => {
+    expect(safeVolume(3)).toBe(1);
+    expect(safeVolume(-2)).toBe(0);
   });
 });

@@ -1,65 +1,101 @@
-/** Som das cenas: uma trilha por cena e dublagens que tocam ao chegar no trecho. */
-export type Track = { id: string; src: string; label: string; volume: number };
+/** Browser-only actions; the server snapshot is immutable and never reads storage. */
+export type Track = { id: string; src: string; label: string; volume: number; page?: string };
 export type Prefs = { bgm: boolean; voice: boolean };
 export type SceneAudioState = {
   unlocked: boolean;
   prefs: Prefs;
-  scenes: { page: string; track: Track }[]; // cenas visíveis, a última é a ativa
+  pages: string[];
+  scenes: { page: string; track: Track }[];
   voice: Track | null;
+  queue: Track[];
   playing: boolean;
+  error: string | null;
+  bgmReady: boolean;
+  voiceReady: boolean;
 };
-
-const PREF_KEY = "the-elder:scene-audio";
-
-function loadPrefs(): Prefs {
-  try {
-    const raw = typeof localStorage !== "undefined" ? localStorage.getItem(PREF_KEY) : null;
-    const p = raw ? JSON.parse(raw) : {};
-    return { bgm: p.bgm !== false, voice: p.voice !== false };
-  } catch { return { bgm: true, voice: true }; }
-}
-
-let state: SceneAudioState = { unlocked: false, prefs: { bgm: true, voice: true }, scenes: [], voice: null, playing: true };
-let prefsLoaded = false;
+export const initialAudioState: SceneAudioState = {
+  unlocked: false, prefs: { bgm: true, voice: true }, scenes: [], voice: null, pages: [],
+  queue: [], playing: true, error: null, bgmReady: false, voiceReady: false,
+};
+export const AUDIO_PREF_KEY = "the-elder:scene-audio";
+let state = initialAudioState;
 const subs = new Set<() => void>();
 const played = new Set<string>();
-const set = (p: Partial<SceneAudioState>) => { state = { ...state, ...p }; subs.forEach((f) => f()); };
-
-export const sceneAudio = {
-  get: () => {
-    if (!prefsLoaded && typeof window !== "undefined") { prefsLoaded = true; state = { ...state, prefs: loadPrefs() }; }
-    return state;
-  },
-  subscribe: (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; },
-  unlock: () => { if (!state.unlocked) set({ unlocked: true }); },
-  enterScene: (page: string, track: Track) =>
-    set({ scenes: [...state.scenes.filter((s) => s.page !== page), { page, track }] }),
-  leaveScene: (page: string) => set({ scenes: state.scenes.filter((s) => s.page !== page) }),
-  /** Dublagem automática: toca uma vez por visita, se o leitor não desligou. */
-  reachVoice: (track: Track) => {
-    if (played.has(track.id) || !sceneAudio.get().prefs.voice) return;
-    played.add(track.id);
-    set({ voice: track, playing: true });
-  },
-  playVoice: (track: Track) => { played.add(track.id); set({ voice: track, playing: true }); },
-  endVoice: () => set({ voice: null }),
-  togglePlaying: () => set({ playing: !state.playing }),
-  setPref: (k: keyof Prefs, v: boolean) => {
-    const prefs = { ...sceneAudio.get().prefs, [k]: v };
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch { /* sem armazenamento */ }
-    set({ prefs, ...(k === "voice" && !v ? { voice: null } : {}) });
-  },
-  /** Só para testes. */
-  _reset: (p: Partial<SceneAudioState> = {}) => { played.clear(); state = { unlocked: false, prefs: { bgm: true, voice: true }, scenes: [], voice: null, playing: true, ...p }; prefsLoaded = true; },
+const set = (p: Partial<SceneAudioState>) => {
+  state = { ...state, ...p };
+  subs.forEach((f) => f());
 };
-
-export function activeBgm(s: SceneAudioState): Track | null {
-  return s.prefs.bgm ? s.scenes[s.scenes.length - 1]?.track ?? null : null;
+export function readAudioPrefs(raw: string | null): Prefs {
+  try {
+    const p: unknown = raw ? JSON.parse(raw) : null;
+    if (p && typeof p === "object") {
+      return { bgm: !("bgm" in p && p.bgm === false), voice: !("voice" in p && p.voice === false) };
+    }
+  } catch { /* damaged preference: use defaults */ }
+  return { bgm: true, voice: true };
 }
-
-/** Volumes relativos: a música do site some com a trilha da cena; voz abaixa as duas. */
+export function safeVolume(value: number) {
+  return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0.8;
+}
+export const sceneAudio = {
+  get: () => state,
+  subscribe: (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; },
+  hydrate: () => {
+    try { set({ prefs: readAudioPrefs(localStorage.getItem(AUDIO_PREF_KEY)) }); } catch { /* storage unavailable */ }
+  },
+  unlock: () => set({ unlocked: true, error: null }),
+  enterPage: (page: string) => set({ pages: [...state.pages.filter((p) => p !== page), page] }),
+  enterScene: (page: string, track: Track) => {
+    const prev = activeBgm(state);
+    const scenes = [...state.scenes.filter((s) => s.page !== page), { page, track: { ...track, page } }];
+    set({ scenes, ...(prev?.id !== track.id ? { bgmReady: false } : {}) });
+  },
+  leaveScene: (page: string) => {
+    const scenes = state.scenes.filter((s) => s.page !== page);
+    set({ scenes, ...(state.scenes.at(-1)?.page === page ? { bgmReady: false } : {}) });
+  },
+  leavePage: (page: string) => {
+    const queue = state.queue.filter((t) => t.page !== page);
+    const leavingVoice = state.voice?.page === page;
+    set({ pages: state.pages.filter((p) => p !== page), scenes: state.scenes.filter((s) => s.page !== page), queue,
+      ...(leavingVoice ? { voice: null, voiceReady: false } : {}), bgmReady: false });
+  },
+  reachVoice: (track: Track) => {
+    if (played.has(track.id) || !state.prefs.voice || !state.playing) return;
+    played.add(track.id);
+    if (state.voice) set({ queue: [...state.queue, track] });
+    else set({ voice: track, voiceReady: false });
+  },
+  playVoice: (track: Track) => {
+    sceneAudio.setPref("voice", true);
+    played.add(track.id);
+    set({ voice: track, queue: [], voiceReady: false, playing: true, error: null });
+  },
+  playBgm: (track: Track) => {
+    sceneAudio.setPref("bgm", true);
+    sceneAudio.enterScene(track.page ?? track.id, track);
+    set({ playing: true, error: null });
+  },
+  endVoice: () => {
+    const [voice, ...queue] = state.queue;
+    set({ voice: voice ?? null, queue, voiceReady: false });
+  },
+  stopVoice: () => set({ voice: null, queue: [], voiceReady: false }),
+  togglePlaying: () => set({ playing: !state.playing, error: null }),
+  ready: (kind: "bgm" | "voice", ready: boolean) => set(kind === "bgm" ? { bgmReady: ready } : { voiceReady: ready }),
+  fail: (kind: "bgm" | "voice", message: string) => set({ error: message, ...(kind === "bgm" ? { bgmReady: false } : { voiceReady: false }) }),
+  setPref: (k: keyof Prefs, v: boolean) => {
+    const prefs = { ...state.prefs, [k]: v };
+    try { localStorage.setItem(AUDIO_PREF_KEY, JSON.stringify(prefs)); } catch { /* storage unavailable */ }
+    set({ prefs, ...(k === "voice" && !v ? { voice: null, queue: [], voiceReady: false } : {}) });
+  },
+  _reset: (p: Partial<SceneAudioState> = {}) => { played.clear(); state = { ...initialAudioState, ...p }; },
+};
+export function activeBgm(s: SceneAudioState): Track | null {
+  return s.prefs.bgm ? s.scenes.at(-1)?.track ?? null : null;
+}
 export function mixLevels(s: SceneAudioState) {
-  const voice = !!s.voice && s.playing;
-  const bgm = !!activeBgm(s) && s.playing;
+  const voice = !!s.voice && s.playing && s.unlocked && s.voiceReady;
+  const bgm = !!activeBgm(s) && s.playing && s.unlocked && s.bgmReady;
   return { site: bgm ? 0 : voice ? 0.25 : 1, bgm: voice ? 0.3 : 1, voice: 1 };
 }

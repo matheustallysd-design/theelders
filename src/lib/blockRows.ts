@@ -8,7 +8,7 @@ export type BlockRow = {
   width: number; color: string; font: string; frame: string; style: unknown;
 };
 
-const EXTRA_KEYS = ["caption", "audioMode", "label", "volume", "rich", "rot", "opacity", "wrap", "z", "x", "y", "shape", "fill", "stroke", "strokeW", "radius"] as const;
+const EXTRA_KEYS = ["caption", "audioMode", "autoplay", "label", "volume", "rich", "rot", "opacity", "wrap", "z", "x", "y", "shape", "fill", "stroke", "strokeW", "radius"] as const;
 type Extra = Partial<Pick<Block, (typeof EXTRA_KEYS)[number]>>;
 
 export function blockToRow(b: Block, page: string, position: number): BlockRow {

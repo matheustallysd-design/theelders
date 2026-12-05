@@ -352,12 +352,29 @@ body .ed-float{max-height:min(70vh,calc(100vh - 90px));box-shadow:0 10px 30px rg
 .bk-shape-text{width:100%;outline:none;font-size:1.05em;line-height:1.4}
 .bk-shape-tail{position:absolute;left:18%;bottom:-16px;width:28px;height:28px;transform:rotate(45deg) skew(10deg,10deg);border-style:solid;border-top:0!important;border-left:0!important}
 
-/* Som das cenas */
-.scene-audio-bar { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; gap: 6px; max-width: calc(100vw - 32px); padding: 6px 10px; background: #0b0b10ee; color: #f3ead3; border: 2px solid #d4a73a; border-radius: 999px; box-shadow: 4px 4px 0 #000; font-size: 13px; }
-.scene-audio-bar .sab-btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px; background: transparent; color: inherit; }
-.scene-audio-bar .sab-btn:hover { background: #ffffff1a; }
-.scene-audio-bar .sab-unlock { background: #d4a73a; color: #0b0b10; font-weight: 700; }
-.scene-audio-bar .sab-now { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 220px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.bk-audio-card { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 2px solid #d4a73a; background: #0b0b10cc; color: #f3ead3; box-shadow: 4px 4px 0 #000; }
-.bk-audio-card button { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
-@media (max-width: 720px) { .scene-audio-bar { bottom: 72px; right: 8px; } }
+/* Som das cenas: uses the existing manga theme. */
+:root { --audio-panel: color-mix(in oklab, var(--ink) 96%, transparent); --audio-shadow: 4px 4px 0 var(--ink); }
+.scene-audio-bar { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; width: fit-content; max-width: min(420px, calc(100vw - 32px)); padding: 6px 8px; background: var(--audio-panel); color: var(--paper); border: 2px solid var(--gold); border-radius: 8px; box-shadow: var(--audio-shadow); font-size: 13px; letter-spacing: 0; }
+.scene-audio-bar .sab-btn { display: inline-flex; align-items: center; gap: 4px; border-radius: 4px; background: transparent; color: inherit; flex-shrink: 0; }
+.scene-audio-bar .sab-btn:hover { background: color-mix(in oklab, var(--paper) 12%, transparent); }
+.scene-audio-bar .sab-unlock { background: var(--gold); color: var(--ink); font-weight: 700; }
+.scene-audio-bar .sab-now { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 170px; }
+.sab-now span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sab-now svg { flex-shrink: 0; }
+.sab-error { flex-basis: 100%; color: var(--paper); font-size: 12px; }
+.scene-audio-player { border: 2px solid var(--arcane); background: var(--audio-panel); color: var(--paper); padding: 12px; border-radius: 4px; font-size: 14px; letter-spacing: 0; }
+.sap-heading { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.sap-title { min-width: 0; }
+.sap-title > span { display: block; overflow-wrap: anywhere; }
+.sap-title small { display: flex; gap: 6px; align-items: center; color: var(--arcane); font-size: 10px; }
+.sap-time { font-variant-numeric: tabular-nums; font-size: 11px; white-space: nowrap; }
+.scene-audio-player > input[type=range] { width: 100%; margin-top: 10px; accent-color: var(--arcane); }
+.sap-settings { display: grid; gap: 12px; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+.sap-settings label { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 8px; align-items: center; }
+.sap-settings input:not([type=range]) { width: 100%; min-width: 0; padding: 6px 8px; color: var(--paper); background: var(--ink); border: 1px solid var(--line); border-radius: 4px; }
+.sap-settings input[type=range] { width: 100%; accent-color: var(--arcane); }
+.sap-settings .sap-auto { display: flex; font-size: 12px; }
+.ed-scene-sound { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ed-scene-sound > span { color: var(--arcane); font-size: 11px; }
+@media (max-width: 950px) { .scene-audio-bar { bottom: 72px; } }
+@media (max-width: 720px) { .scene-audio-bar { right: 8px; bottom: 80px; max-width: calc(100vw - 16px); } .site-music { max-width: calc(100vw - 16px); flex-wrap: wrap; } .sap-heading { grid-template-columns: 36px minmax(0, 1fr); } .sap-time { grid-column: 2; } body:has(.ed-ribbon) .scene-audio-bar { bottom: 140px; } body:has(.ed-ribbon) .site-music { bottom: 66px; } }

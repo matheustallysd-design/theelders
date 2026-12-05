@@ -32,6 +32,7 @@ export type Block = {
   frame: "straight" | "slant" | "none";
   caption?: string;
   audioMode?: "bgm" | "voice";
+  autoplay?: boolean;
   label?: string;
   volume?: number;
   /** Texto com formatação por trecho (HTML seguro). */
