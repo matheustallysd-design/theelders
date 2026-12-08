@@ -82,6 +82,25 @@ describe("som das cenas", () => {
     sceneAudio.reachVoice(t("v"));
     expect(sceneAudio.get().voice).toBeNull();
   });
+  it("permite tentar novamente depois de um erro sem depender de mudança da cena", () => {
+    sceneAudio.unlock();
+    sceneAudio.enterScene("s1", t("a"));
+    sceneAudio.fail("bgm", "Falha");
+    const before = sceneAudio.get().attempt;
+    sceneAudio.retry();
+    expect(sceneAudio.get().attempt).toBe(before + 1);
+    expect(sceneAudio.get().error).toBeNull();
+    expect(activeBgm(sceneAudio.get())?.id).toBe("a");
+  });
+  it("sair de uma cena inativa não muda o volume da trilha ativa", () => {
+    sceneAudio.enterScene("s1", t("a"));
+    sceneAudio.enterScene("s2", t("b"));
+    sceneAudio.unlock();
+    sceneAudio.ready("bgm", true);
+    sceneAudio.leavePage("s1");
+    expect(activeBgm(sceneAudio.get())?.id).toBe("b");
+    expect(mixLevels(sceneAudio.get()).site).toBe(0);
+  });
   it("limita o volume ao intervalo permitido pelo navegador", () => {
     expect(safeVolume(3)).toBe(1);
     expect(safeVolume(-2)).toBe(0);

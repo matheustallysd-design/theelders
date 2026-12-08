@@ -13,10 +13,12 @@
 - [ ] Tudo editável + mais opções.
 
 # Novidades solicitadas — começar pelo som das cenas
-- [ ] Trilha e dublagem por cena: edição, reprodução e teste de salvar/recarregar.
-- [ ] Respostas nas avaliações (próxima etapa, fora da entrega atual).
-- [ ] Mapa do Abismo (próxima etapa, fora da entrega atual).
-- [ ] Galeria de artes (próxima etapa, fora da entrega atual).
-- [ ] Aviso de novo capítulo (próxima etapa, fora da entrega atual).
-- [ ] Perfil do leitor (próxima etapa, fora da entrega atual).
-- [ ] Linha do tempo do mundo (próxima etapa, fora da entrega atual).
+- [x] Trilha e dublagem por cena: edição, reprodução, volumes, salvar/recarregar e conferência em celular.
+
+## Próximas etapas — fora desta entrega
+- Respostas nas avaliações.
+- Mapa do Abismo.
+- Galeria de artes.
+- Aviso de novo capítulo.
+- Perfil do leitor.
+- Linha do tempo do mundo.

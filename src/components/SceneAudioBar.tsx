@@ -40,7 +40,7 @@ export function SceneAudioBar() {
     const previous = current.current;
     const next = previous?.dataset["track"] === bgm.id ? previous : previous === a ? b : a;
     const volume = safeVolume(bgm.volume) * mix.bgm;
-    if (next !== previous) {
+    if (next !== previous || next.getAttribute("src") !== bgm.src) {
       next.pause();
       next.src = bgm.src;
       next.dataset["track"] = bgm.id;
@@ -51,12 +51,13 @@ export function SceneAudioBar() {
       if (cancelled) return;
       if (!sceneAudio.get().bgmReady) sceneAudio.ready("bgm", true);
       cancels.current.push(fadeAudio(next, volume));
-      if (previous && previous !== next) cancels.current.push(fadeAudio(previous, 0, 1200, () => previous.pause()));
+      const outgoing = next === a ? b : a;
+      cancels.current.push(fadeAudio(outgoing, 0, 1200, () => outgoing.pause()));
     }).catch(() => {
       if (!cancelled) sceneAudio.fail("bgm", "Não foi possível tocar a trilha. Toque em tentar novamente.");
     });
     return () => { cancelled = true; cancels.current.forEach((cancel) => cancel()); };
-  }, [bgm?.id, bgm?.src, bgm?.volume, mix.bgm, s.playing, s.unlocked]);
+  }, [bgm?.id, bgm?.src, bgm?.volume, mix.bgm, s.playing, s.unlocked, s.attempt]);
 
   useEffect(() => {
     const a = voiceRef.current;
@@ -73,14 +74,10 @@ export function SceneAudioBar() {
       if (!cancelled) sceneAudio.fail("voice", "Não foi possível tocar a dublagem. Toque em tentar novamente.");
     }); else a.pause();
     return () => { cancelled = true; };
-  }, [s.voice?.id, s.voice?.src, s.voice?.volume, s.playing, s.unlocked]);
+  }, [s.voice?.id, s.voice?.src, s.voice?.volume, s.playing, s.unlocked, s.attempt]);
 
   const available = s.pages.length > 0 || s.scenes.length > 0 || !!s.voice;
-  const retry = () => {
-    sceneAudio.unlock();
-    if (!s.playing) sceneAudio.togglePlaying();
-    else { sceneAudio.togglePlaying(); queueMicrotask(() => sceneAudio.togglePlaying()); }
-  };
+  const retry = () => sceneAudio.retry();
   return (
     <>
       <audio ref={first} data-scene-bgm="first" loop preload="auto" onError={() => sceneAudio.fail("bgm", "A trilha não carregou. Tente novamente.")} />

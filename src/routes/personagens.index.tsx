@@ -7,6 +7,10 @@ import { media } from "@/content/media";
 export const Route = createFileRoute("/personagens/")({
   head: () => ({
     meta: [
+      { property: "og:image", content: media.duo },
+      { name: "twitter:image", content: media.duo },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Personagens — THE ELDER" },
       { name: "description", content: "Conheça Suzune Suzue e o Mago Selado, os rostos da história de THE ELDER." },
       { property: "og:title", content: "Personagens — THE ELDER" },

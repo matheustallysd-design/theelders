@@ -3,6 +3,7 @@ export type Track = { id: string; src: string; label: string; volume: number; pa
 export type Prefs = { bgm: boolean; voice: boolean };
 export type SceneAudioState = {
   unlocked: boolean;
+  attempt: number;
   prefs: Prefs;
   pages: string[];
   scenes: { page: string; track: Track }[];
@@ -14,7 +15,7 @@ export type SceneAudioState = {
   voiceReady: boolean;
 };
 export const initialAudioState: SceneAudioState = {
-  unlocked: false, prefs: { bgm: true, voice: true }, scenes: [], voice: null, pages: [],
+  unlocked: false, attempt: 0, prefs: { bgm: true, voice: true }, scenes: [], voice: null, pages: [],
   queue: [], playing: true, error: null, bgmReady: false, voiceReady: false,
 };
 export const AUDIO_PREF_KEY = "the-elder:scene-audio";
@@ -43,7 +44,8 @@ export const sceneAudio = {
   hydrate: () => {
     try { set({ prefs: readAudioPrefs(localStorage.getItem(AUDIO_PREF_KEY)) }); } catch { /* storage unavailable */ }
   },
-  unlock: () => set({ unlocked: true, error: null }),
+  unlock: () => { if (!state.unlocked) set({ unlocked: true, error: null }); },
+  retry: () => set({ unlocked: true, playing: true, error: null, attempt: state.attempt + 1 }),
   enterPage: (page: string) => set({ pages: [...state.pages.filter((p) => p !== page), page] }),
   enterScene: (page: string, track: Track) => {
     const prev = activeBgm(state);
@@ -58,7 +60,8 @@ export const sceneAudio = {
     const queue = state.queue.filter((t) => t.page !== page);
     const leavingVoice = state.voice?.page === page;
     set({ pages: state.pages.filter((p) => p !== page), scenes: state.scenes.filter((s) => s.page !== page), queue,
-      ...(leavingVoice ? { voice: null, voiceReady: false } : {}), bgmReady: false });
+      ...(leavingVoice ? { voice: null, voiceReady: false } : {}),
+      ...(state.scenes.at(-1)?.page === page ? { bgmReady: false } : {}) });
   },
   reachVoice: (track: Track) => {
     if (played.has(track.id) || !state.prefs.voice || !state.playing) return;
@@ -82,7 +85,7 @@ export const sceneAudio = {
   },
   stopVoice: () => set({ voice: null, queue: [], voiceReady: false }),
   togglePlaying: () => set({ playing: !state.playing, error: null }),
-  ready: (kind: "bgm" | "voice", ready: boolean) => set(kind === "bgm" ? { bgmReady: ready } : { voiceReady: ready }),
+  ready: (kind: "bgm" | "voice", ready: boolean) => set({ ...(kind === "bgm" ? { bgmReady: ready } : { voiceReady: ready }), ...(ready ? { error: null } : {}) }),
   fail: (kind: "bgm" | "voice", message: string) => set({ error: message, ...(kind === "bgm" ? { bgmReady: false } : { voiceReady: false }) }),
   setPref: (k: keyof Prefs, v: boolean) => {
     const prefs = { ...state.prefs, [k]: v };

@@ -16,8 +16,15 @@ export const Route = createFileRoute("/bestiario/$slug")({
           { name: "description", content: loaderData.summary },
           { property: "og:title", content: `${loaderData.name} — THE ELDER` },
           { property: "og:description", content: loaderData.quote },
+          { property: "og:type", content: "article" },
+          { name: "twitter:card", content: "summary_large_image" },
+          { property: "og:image", content: loaderData.portrait },
+          { name: "twitter:image", content: loaderData.portrait },
         ]
-      : [{ title: "Criatura — THE ELDER" }, { name: "robots", content: "noindex" }],
+      : [{ title: "Criatura — THE ELDER" }, { name: "description", content: "Fichas das criaturas do Bestiário de THE ELDER." },
+          { property: "og:title", content: "Criatura — THE ELDER" }, { property: "og:description", content: "Fichas das criaturas do Bestiário de THE ELDER." },
+          { property: "og:type", content: "article" }, { name: "twitter:card", content: "summary" },
+          { name: "robots", content: "noindex" }],
   }),
   component: BeastPage,
 });

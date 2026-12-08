@@ -10,6 +10,8 @@ import { media } from "@/content/media";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Entrar — THE ELDER" },
       { name: "description", content: "Acesse sua conta de THE ELDER. Administradores podem editar a obra." },
       { property: "og:title", content: "Entrar — THE ELDER" },

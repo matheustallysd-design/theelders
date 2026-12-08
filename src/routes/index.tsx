@@ -7,6 +7,8 @@ import { BlockPage } from "@/components/BlockPage";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
+      { property: "og:image", content: media.capa },
+      { name: "twitter:image", content: media.capa },
       { title: "THE ELDER — Chronicles of the Lost Age" },
       { name: "description", content: "Nem toda lenda conta a verdade. Leia THE ELDER, uma fantasia sombria em estilo mangá sobre a Era Perdida." },
       { property: "og:title", content: "THE ELDER — Chronicles of the Lost Age" },

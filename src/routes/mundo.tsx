@@ -7,6 +7,10 @@ import { worldDefaults } from "@/lib/blocks";
 export const Route = createFileRoute("/mundo")({
   head: () => ({
     meta: [
+      { property: "og:image", content: media.capa },
+      { name: "twitter:image", content: media.capa },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Arquivo do Mundo — THE ELDER" },
       { name: "description", content: "Registros, lendas e fragmentos da Era Perdida: eras, regiões, magia e raças de THE ELDER." },
       { property: "og:title", content: "Arquivo do Mundo — THE ELDER" },

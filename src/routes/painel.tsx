@@ -13,6 +13,8 @@ import { listUploaded, uploadMedia, builtIn } from "@/components/MediaPicker";
 export const Route = createFileRoute("/painel")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Painel da obra — THE ELDER" },
       { name: "description", content: "Painel de administração de THE ELDER: capítulos, personagens, bestiário, mundo e mídias." },
       { property: "og:title", content: "Painel da obra — THE ELDER" },

@@ -7,6 +7,10 @@ import { media } from "@/content/media";
 export const Route = createFileRoute("/bestiario/")({
   head: () => ({
     meta: [
+      { property: "og:image", content: media.besta },
+      { name: "twitter:image", content: media.besta },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Bestiário — THE ELDER" },
       { name: "description", content: "As criaturas das profundezas do labirinto: Besta do Abismo, Pantera Negra e a Criatura da Toca." },
       { property: "og:title", content: "Bestiário — THE ELDER" },
