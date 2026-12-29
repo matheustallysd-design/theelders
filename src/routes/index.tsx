@@ -47,8 +47,6 @@ function Panel({ p }: { p: (typeof panels)[number] }) {
     {m.video ? <video key={m.src} className="mg-strip-media" src={visible ? m.src : undefined} autoPlay muted loop playsInline controls preload="none" poster={m.src === suzueAnimation.url ? suzuePoster.url : undefined} aria-label={`Animação: ${p.title}`} style={style} />
       : <img className="mg-strip-media" src={m.src} alt={`Animação: ${p.title}`} loading="lazy" style={style} />}
     {m.editor}
-    <span className="mg-sfx"><EText id={`home-panel-${p.id}-sfx`} text={p.sfx} /></span>
-    <div className="mg-caption"><b><EText id={`home-panel-${p.id}-title`} text={p.title} /></b><EText id={`home-panel-${p.id}-text`} text={p.text} /></div>
   </div>;
 }
 
