@@ -26,15 +26,16 @@ export const Route = createFileRoute("/")({
 });
 
 const panels = [
-  { id: "queda", img: suzueAnimation.url, pos: "50% 50%", sfx: "GRRRAAH!", title: "A Queda", text: "Com um golpe da cauda, Suzue é lançada no abismo." },
-  { id: "toca", img: anjoAnimation.url, pos: "50% 50%", sfx: "SLASH!", title: "A Toca", text: "Ela não teve escolha. Teve que lutar." },
-  { id: "sombra", img: selamentoAnimation.url, pos: "50% 50%", sfx: "...", title: "A Sombra", text: "Nas profundezas... ela ainda observa." },
+  { id: "queda", img: suzueAnimation.url, pos: "50% 50%", ratio: 1280 / 720, title: "A Queda" },
+  { id: "toca", img: anjoAnimation.url, pos: "50% 50%", ratio: 506 / 336, title: "A Toca" },
+  { id: "sombra", img: selamentoAnimation.url, pos: "50% 50%", ratio: 439 / 390, title: "A Sombra" },
 ];
 
 function Panel({ p }: { p: (typeof panels)[number] }) {
   const m = useEImg(`home-panel-${p.id}`, p.img, p.pos);
   const host = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
+  const [ratio, setRatio] = useState(p.ratio);
   useEffect(() => {
     const el = host.current;
     if (!el) return;
@@ -43,9 +44,9 @@ function Panel({ p }: { p: (typeof panels)[number] }) {
     return () => observer.disconnect();
   }, []);
   const style = { objectPosition: m.pos, ...m.fx, ...(m.zoom ? { transform: `${m.fx.transform ?? ""} scale(${parseInt(m.zoom) / 100})` } : {}) };
-  return <div ref={host} data-testid={`home-panel-${p.id}`} className="mg-panel mg-strip-panel ed-host">
-    {m.video ? <video key={m.src} className="mg-strip-media" src={visible ? m.src : undefined} autoPlay muted loop playsInline controls preload="none" poster={m.src === suzueAnimation.url ? suzuePoster.url : undefined} aria-label={`Animação: ${p.title}`} style={style} />
-      : <img className="mg-strip-media" src={m.src} alt={`Animação: ${p.title}`} loading="lazy" style={style} />}
+  return <div ref={host} data-testid={`home-panel-${p.id}`} className="mg-panel mg-strip-panel ed-host" style={{ aspectRatio: ratio }}>
+    {m.video ? <video key={m.src} className="mg-strip-media" src={visible ? m.src : undefined} autoPlay muted loop playsInline controls preload="none" poster={m.src === suzueAnimation.url ? suzuePoster.url : undefined} aria-label={`Animação: ${p.title}`} style={style} onLoadedMetadata={(e) => { const v = e.currentTarget; if (v.videoHeight) setRatio(v.videoWidth / v.videoHeight); }} />
+      : <img className="mg-strip-media" src={m.src} alt={`Animação: ${p.title}`} loading="lazy" style={style} onLoad={(e) => { const img = e.currentTarget; if (img.naturalHeight) setRatio(img.naturalWidth / img.naturalHeight); }} />}
     {m.editor}
   </div>;
 }
