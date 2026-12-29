@@ -22,3 +22,9 @@
 - Aviso de novo capítulo.
 - Perfil do leitor.
 - Linha do tempo do mundo.
+
+# Capítulo 01 revisado e ilustrado
+- [x] Substituir a narrativa pelo documento enviado, revisando ortografia e gramática sem mudar o sentido.
+- [x] Criar uma ilustração horizontal por cena com as referências enviadas.
+- [x] Atualizar as cenas salvas preservando áudios existentes.
+- [x] Conferir leitura, imagens e continuação no site.

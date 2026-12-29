@@ -90,27 +90,6 @@ export const mk = (
 // CONFIGURAÇÕES DE CENAS
 // =====================================================
 
-const sfxList = [
-  "ZAN!",
-  "DOOM...",
-  "KRAK!",
-  "GRRRAAH!",
-  "SLASH!",
-  "THUD!",
-  "SSSSS...",
-  "VRUUM!",
-  "...",
-];
-
-const crops = [
-  media.suzune,
-  media.besta,
-  media.reptil,
-  media.pantera,
-  media.mago,
-  media.duo,
-].filter((src): src is string => typeof src === "string" && src.length > 0);
-
 // =====================================================
 // GERAÇÃO DAS CENAS DO CAPÍTULO
 // =====================================================
@@ -140,18 +119,10 @@ export function sceneDefaults(i: number): Block[] {
           : 100,
         align: "center",
         content: art.caption ?? "",
+        caption: art.caption,
       })
     );
   }
-
-  // Efeitos sonoros
-  out.push(
-    mk({
-      kind: "sfx",
-      content: sfxList[i] ?? "...",
-      align: i % 2 === 0 ? "right" : "left",
-    })
-  );
 
   // Parágrafos da narrativa
   const paras = s.text
@@ -159,35 +130,8 @@ export function sceneDefaults(i: number): Block[] {
     .map((p) => p.trim())
     .filter(Boolean);
 
-  paras.forEach((p, k) => {
-    out.push(
-      mk({
-        kind: "text",
-        content: p,
-      })
-    );
-
-    // Imagens intercaladas com os textos
-    if (
-      k % 2 === 1 &&
-      k < paras.length - 1 &&
-      crops.length > 0
-    ) {
-      const src = crops[(i + k) % crops.length];
-
-      if (src) {
-        out.push(
-          mk({
-            kind: "image",
-            src,
-            zoom: 240,
-            pos: `${(k * 37) % 100}% ${(k * 53 + i * 11) % 100}%`,
-            align: k % 4 === 1 ? "right" : "left",
-            content: "",
-          })
-        );
-      }
-    }
+  paras.forEach((p) => {
+    out.push(mk({ kind: "text", content: p }));
   });
 
   return out;

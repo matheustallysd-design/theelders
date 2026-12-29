@@ -1,3 +1,15 @@
+import scene0 from "@/assets/scene-00-prologo.jpg.asset.json";
+import scene1 from "@/assets/scene-01-guerra.jpg.asset.json";
+import scene2 from "@/assets/scene-02-entrada.jpg.asset.json";
+import scene3 from "@/assets/scene-03-traicao.jpg.asset.json";
+import scene4 from "@/assets/scene-04-queda.jpg.asset.json";
+import scene5 from "@/assets/scene-05-pantera.jpg.asset.json";
+import scene6 from "@/assets/scene-06-toca.jpg.asset.json";
+import scene7 from "@/assets/scene-07-andar.jpg.asset.json";
+import scene8 from "@/assets/scene-08-livro.jpg.asset.json";
+import scene9 from "@/assets/scene-09-enigma.jpg.asset.json";
+import scene10 from "@/assets/scene-10-julgamento.jpg.asset.json";
+import scene11 from "@/assets/scene-11-portao.jpg.asset.json";
 import besta from "@/assets/besta_abismo_sheet.jpg.asset.json";
 import capa from "@/assets/capa_the_elder.jpg.asset.json";
 import elderPreso from "@/assets/elder_aprisionado.png.asset.json";
@@ -16,15 +28,18 @@ export const media = {
   videoLevantando: levantando.url, videoAvancando: avancando.url,
 };
 
-/** Arte (ou vídeo) mostrada no topo de cada cena do capítulo, na ordem das cenas. */
+/** Uma ilustração horizontal por cena, na ordem da narrativa revisada. */
 export const sceneArt: { src: string; video?: boolean; pos?: string; zoom?: string; caption: string }[] = [
-  { src: media.elderPreso, pos: "50% 30%", caption: "Um ancião aprisionado nas profundezas." },
-  { src: media.capa, pos: "50% 20%", caption: "Deuses, Demônios e os humanos." },
-  { src: media.suzune, zoom: "260%", pos: "15% 30%", caption: "Suzune Suzue chega ao labirinto." },
-  { src: media.besta, zoom: "260%", pos: "75% 92%", caption: "A traição." },
-  { src: media.besta, zoom: "260%", pos: "20% 20%", caption: "A Besta do Abismo." },
-  { src: media.videoLevantando, video: true, caption: "No fundo do labirinto, Suzue se levanta." },
-  { src: media.reptil, zoom: "260%", pos: "50% 90%", caption: "A toca." },
-  { src: media.videoAvancando, video: true, caption: "Ela avança pelo andar desconhecido." },
-  { src: media.pantera, zoom: "260%", pos: "70% 90%", caption: "Algo observa na escuridão." },
+  { src: scene0.url, pos: "50% 50%", caption: "O ancião aprisionado nas profundezas." },
+  { src: scene1.url, pos: "50% 50%", caption: "A Guerra Divina e a Era Perdida." },
+  { src: scene2.url, pos: "50% 50%", caption: "Suzune Suzue chega à masmorra." },
+  { src: scene3.url, pos: "50% 50%", caption: "Abandonada diante da Besta do Abismo." },
+  { src: scene4.url, pos: "50% 50%", caption: "Uma última aposta na magia de vento." },
+  { src: scene5.url, pos: "50% 50%", caption: "A pantera emerge da escuridão." },
+  { src: scene6.url, pos: "50% 50%", caption: "Suzue enfrenta a criatura da toca." },
+  { src: scene7.url, pos: "50% 50%", caption: "Luz e mistério no andar desconhecido." },
+  { src: scene8.url, pos: "50% 50%", caption: "Um livro antigo diante da porta." },
+  { src: scene9.url, pos: "50% 50%", caption: "Lealdade, traição e sacrifício." },
+  { src: scene10.url, pos: "50% 50%", caption: "O julgamento das três estátuas." },
+  { src: scene11.url, pos: "50% 50%", caption: "A revelação além do Portão da Verdade." },
 ];
