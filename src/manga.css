@@ -25,6 +25,7 @@
 .mg-sfx-hero{top:auto;bottom:40px;right:auto;left:45%;font-size:clamp(50px,8vw,110px)}
 
 .mg-strip,.mg-split{padding:90px clamp(20px,7vw,120px)}
+.mg-strip{padding-inline:clamp(20px,3vw,60px)}
 .mg-strip-grid{display:grid;grid-template-columns:minmax(0,1.778fr) minmax(0,1.506fr) minmax(0,1.126fr);align-items:start;gap:22px;margin-top:28px}
 .mg-strip-panel{height:auto;min-width:0;transition:transform .3s}
 .mg-strip-media{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
