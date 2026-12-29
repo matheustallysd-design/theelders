@@ -3,6 +3,11 @@ import { BookOpen, ChevronRight } from "lucide-react";
 import { media } from "@/content/media";
 import { EText, useEImg } from "@/components/Editable";
 import { BlockPage } from "@/components/BlockPage";
+import { useEffect, useRef, useState } from "react";
+import suzueAnimation from "@/assets/home-suzue.mp4.asset.json";
+import anjoAnimation from "@/assets/home-anjo.gif.asset.json";
+import selamentoAnimation from "@/assets/home-selamento.gif.asset.json";
+import suzuePoster from "@/assets/home-suzue-poster.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -21,15 +26,26 @@ export const Route = createFileRoute("/")({
 });
 
 const panels = [
-  { id: "queda", img: media.besta, pos: "75% 95%", sfx: "GRRRAAH!", title: "A Queda", text: "Com um golpe da cauda, Suzue é lançada no abismo." },
-  { id: "toca", img: media.reptil, pos: "60% 72%", sfx: "SLASH!", title: "A Toca", text: "Ela não teve escolha. Teve que lutar." },
-  { id: "sombra", img: media.pantera, pos: "85% 75%", sfx: "...", title: "A Sombra", text: "Nas profundezas... ela ainda observa." },
+  { id: "queda", img: suzueAnimation.url, pos: "50% 50%", sfx: "GRRRAAH!", title: "A Queda", text: "Com um golpe da cauda, Suzue é lançada no abismo." },
+  { id: "toca", img: anjoAnimation.url, pos: "50% 50%", sfx: "SLASH!", title: "A Toca", text: "Ela não teve escolha. Teve que lutar." },
+  { id: "sombra", img: selamentoAnimation.url, pos: "50% 50%", sfx: "...", title: "A Sombra", text: "Nas profundezas... ela ainda observa." },
 ];
 
 function Panel({ p }: { p: (typeof panels)[number] }) {
   const m = useEImg(`home-panel-${p.id}`, p.img, p.pos);
-  const style = { backgroundImage: `url(${m.src})`, backgroundPosition: m.pos, ...(m.zoom ? { backgroundSize: m.zoom } : {}), ...m.fx };
-  return <div className="mg-panel mg-strip-panel ed-host" style={style}>
+  const host = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry?.isIntersecting ?? false));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const style = { objectPosition: m.pos, ...m.fx, ...(m.zoom ? { transform: `${m.fx.transform ?? ""} scale(${parseInt(m.zoom) / 100})` } : {}) };
+  return <div ref={host} data-testid={`home-panel-${p.id}`} className="mg-panel mg-strip-panel ed-host">
+    {m.video ? <video key={m.src} className="mg-strip-media" src={visible ? m.src : undefined} autoPlay muted loop playsInline controls preload="none" poster={m.src === suzueAnimation.url ? suzuePoster.url : undefined} aria-label={`Animação: ${p.title}`} style={style} />
+      : <img className="mg-strip-media" src={m.src} alt={`Animação: ${p.title}`} loading="lazy" style={style} />}
     {m.editor}
     <span className="mg-sfx"><EText id={`home-panel-${p.id}-sfx`} text={p.sfx} /></span>
     <div className="mg-caption"><b><EText id={`home-panel-${p.id}-title`} text={p.title} /></b><EText id={`home-panel-${p.id}-text`} text={p.text} /></div>

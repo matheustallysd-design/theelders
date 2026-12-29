@@ -27,6 +27,7 @@
 .mg-strip,.mg-split{padding:90px clamp(20px,7vw,120px)}
 .mg-strip-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:22px;margin-top:28px}
 .mg-strip-panel{height:420px;background-size:320%;transition:transform .3s}
+.mg-strip-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mg-strip-panel:nth-child(1){clip-path:polygon(0 0,100% 0,94% 100%,0 100%)}
 .mg-strip-panel:nth-child(2){clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);box-shadow:8px 8px 0 var(--arcane)}
 .mg-strip-panel:nth-child(3){clip-path:polygon(6% 0,100% 0,100% 100%,0 100%)}
