@@ -1,6 +1,6 @@
 
 import { chapter } from "@/content/story";
-import { media, sceneArt } from "@/content/media";
+import { media, sceneIllustrations } from "@/content/media";
 import type { Entry } from "@/content/characters";
 
 export type BlockKind =
@@ -101,38 +101,21 @@ export function sceneDefaults(i: number): Block[] {
 
   if (!s || typeof s.text !== "string") return [];
 
-  const art = sceneArt?.[i];
-
+  const illustrations = sceneIllustrations[i] ?? [];
   const out: Block[] = [];
+  const paras = s.text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const inserted = new Set<string>();
 
-  // Arte principal da cena
-  if (art && typeof art.src === "string" && art.src.length > 0) {
-    const parsedZoom = Number(art.zoom);
-
-    out.push(
-      mk({
-        kind: art.video ? "video" : "image",
-        src: art.src,
-        pos: art.pos || "50% 50%",
-        zoom: Number.isFinite(parsedZoom) && parsedZoom > 0
-          ? parsedZoom
-          : 100,
-        align: "center",
-        content: art.caption ?? "",
-        caption: art.caption,
-      })
-    );
+  for (const paragraph of paras) {
+    out.push(mk({ kind: "text", content: paragraph }));
+    for (const art of illustrations) {
+      if (!inserted.has(art.src) && paragraph.includes(art.after)) {
+        out.push(mk({ kind: "image", src: art.src, align: "center",
+          caption: art.caption, content: art.caption, zoom: 100 }));
+        inserted.add(art.src);
+      }
+    }
   }
-
-  // Parágrafos da narrativa
-  const paras = s.text
-    .split(/\n\s*\n/)
-    .map((p) => p.trim())
-    .filter(Boolean);
-
-  paras.forEach((p) => {
-    out.push(mk({ kind: "text", content: p }));
-  });
 
   return out;
 }

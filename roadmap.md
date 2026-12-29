@@ -28,3 +28,9 @@
 - [x] Criar uma ilustração horizontal por cena com as referências enviadas.
 - [x] Atualizar as cenas salvas preservando áudios existentes.
 - [x] Conferir leitura, imagens e continuação no site.
+
+# Imagens contextualizadas nas páginas do capítulo
+- [x] Criar imagens complementares distintas, com duas ilustrações por página.
+- [x] Intercalar ilustrações após os trechos correspondentes, incluindo a traição na página 04.
+- [x] Atualizar posições no conteúdo salvo sem modificar texto, áudio ou demais edições.
+- [x] Testar ordem, variedade e leitura no computador e celular.
