@@ -34,3 +34,8 @@
 - [x] Intercalar ilustrações após os trechos correspondentes, incluindo a traição na página 04.
 - [x] Atualizar posições no conteúdo salvo sem modificar texto, áudio ou demais edições.
 - [x] Testar ordem, variedade e leitura no computador e celular.
+
+# Leitura em áudio acessível
+- [ ] Adicionar leitura do texto salvo por cena, com pausa, trechos e velocidade.
+- [ ] Coordenar a leitura com músicas e dublagem, sem vozes sobrepostas.
+- [ ] Testar controles, teclado, fim da leitura e saída da página.

@@ -13,10 +13,11 @@ export type SceneAudioState = {
   error: string | null;
   bgmReady: boolean;
   voiceReady: boolean;
+  reading: boolean;
 };
 export const initialAudioState: SceneAudioState = {
   unlocked: false, attempt: 0, prefs: { bgm: true, voice: true }, scenes: [], voice: null, pages: [],
-  queue: [], playing: true, error: null, bgmReady: false, voiceReady: false,
+  queue: [], playing: true, error: null, bgmReady: false, voiceReady: false, reading: false,
 };
 export const AUDIO_PREF_KEY = "the-elder:scene-audio";
 let state = initialAudioState;
@@ -64,7 +65,7 @@ export const sceneAudio = {
       ...(state.scenes.at(-1)?.page === page ? { bgmReady: false } : {}) });
   },
   reachVoice: (track: Track) => {
-    if (played.has(track.id) || !state.prefs.voice || !state.playing) return;
+    if (state.reading || played.has(track.id) || !state.prefs.voice || !state.playing) return;
     played.add(track.id);
     if (state.voice) set({ queue: [...state.queue, track] });
     else set({ voice: track, voiceReady: false });
@@ -84,6 +85,7 @@ export const sceneAudio = {
     set({ voice: voice ?? null, queue, voiceReady: false });
   },
   stopVoice: () => set({ voice: null, queue: [], voiceReady: false }),
+  setReading: (reading: boolean) => set({ reading, ...(reading ? { voice: null, queue: [], voiceReady: false } : {}) }),
   togglePlaying: () => set({ playing: !state.playing, error: null }),
   ready: (kind: "bgm" | "voice", ready: boolean) => set({ ...(kind === "bgm" ? { bgmReady: ready } : { voiceReady: ready }), ...(ready ? { error: null } : {}) }),
   fail: (kind: "bgm" | "voice", message: string) => set({ error: message, ...(kind === "bgm" ? { bgmReady: false } : { voiceReady: false }) }),
@@ -98,6 +100,7 @@ export function activeBgm(s: SceneAudioState): Track | null {
   return s.prefs.bgm ? s.scenes.at(-1)?.track ?? null : null;
 }
 export function mixLevels(s: SceneAudioState) {
+  if (s.reading) return { site: 0, bgm: 0, voice: 0 };
   const voice = !!s.voice && s.playing && s.unlocked && s.voiceReady;
   const bgm = !!activeBgm(s) && s.playing && s.unlocked && s.bgmReady;
   return { site: bgm ? 0 : voice ? 0.25 : 1, bgm: voice ? 0.3 : 1, voice: 1 };

@@ -33,7 +33,7 @@ export function SceneAudioBar() {
     const a = first.current, b = second.current;
     if (!a || !b) return;
     let cancelled = false;
-    if (!bgm || !s.playing || !s.unlocked) {
+    if (!bgm || !s.playing || !s.unlocked || s.reading) {
       for (const audio of [a, b]) cancels.current.push(fadeAudio(audio, 0, 1200, () => audio.pause()));
       return () => { cancels.current.forEach((cancel) => cancel()); };
     }
@@ -57,7 +57,7 @@ export function SceneAudioBar() {
       if (!cancelled) sceneAudio.fail("bgm", "Não foi possível tocar a trilha. Toque em tentar novamente.");
     });
     return () => { cancelled = true; cancels.current.forEach((cancel) => cancel()); };
-  }, [bgm?.id, bgm?.src, bgm?.volume, mix.bgm, s.playing, s.unlocked, s.attempt]);
+  }, [bgm?.id, bgm?.src, bgm?.volume, mix.bgm, s.playing, s.unlocked, s.attempt, s.reading]);
 
   useEffect(() => {
     const a = voiceRef.current;
@@ -68,13 +68,13 @@ export function SceneAudioBar() {
       a.pause(); a.dataset["track"] = s.voice.id; a.src = s.voice.src;
     }
     a.volume = safeVolume(s.voice.volume);
-    if (s.playing && s.unlocked) a.play().then(() => {
+    if (s.playing && s.unlocked && !s.reading) a.play().then(() => {
       if (!cancelled) sceneAudio.ready("voice", true);
     }).catch(() => {
       if (!cancelled) sceneAudio.fail("voice", "Não foi possível tocar a dublagem. Toque em tentar novamente.");
     }); else a.pause();
     return () => { cancelled = true; };
-  }, [s.voice?.id, s.voice?.src, s.voice?.volume, s.playing, s.unlocked, s.attempt]);
+  }, [s.voice?.id, s.voice?.src, s.voice?.volume, s.playing, s.unlocked, s.attempt, s.reading]);
 
   const available = s.pages.length > 0 || s.scenes.length > 0 || !!s.voice;
   const retry = () => sceneAudio.retry();
@@ -83,7 +83,7 @@ export function SceneAudioBar() {
       <audio ref={first} data-scene-bgm="first" loop preload="auto" onError={() => sceneAudio.fail("bgm", "A trilha não carregou. Tente novamente.")} />
       <audio ref={second} data-scene-bgm="second" loop preload="auto" onError={() => sceneAudio.fail("bgm", "A trilha não carregou. Tente novamente.")} />
       <audio ref={voiceRef} data-scene-voice preload="auto" onEnded={() => sceneAudio.endVoice()} onError={() => sceneAudio.fail("voice", "A dublagem não carregou. Tente novamente.")} />
-      {available && (
+      {available && !s.reading && (
         <div className="scene-audio-bar" role="region" aria-label="Som da cena">
           {!s.unlocked || s.error ? (
             <Button variant="ghost" size="sm" className="sab-btn sab-unlock" onClick={retry}><Play size={14} />{s.error ? "Tentar novamente" : "Toque para ativar o som"}</Button>

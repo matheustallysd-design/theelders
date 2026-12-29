@@ -45,7 +45,7 @@ export function SceneAudioPlayer({ b, page, editing, automatic, onChange }: {
   }, [active, id, isBgm]);
 
   const toggle = () => {
-    if (!track) return;
+    if (!track || s.reading) return;
     sceneAudio.unlock();
     if (active) sceneAudio.togglePlaying();
     else if (isBgm) sceneAudio.playBgm(track);
@@ -55,7 +55,7 @@ export function SceneAudioPlayer({ b, page, editing, automatic, onChange }: {
   return (
     <div ref={ref} className="scene-audio-player" data-audio-label={label}>
       <div className="sap-heading">
-        <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); toggle(); }} disabled={!track} aria-label={`${playing ? "Pausar" : "Ouvir"} ${label}`} title={`${playing ? "Pausar" : "Ouvir"} ${label}`}>
+        <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); toggle(); }} disabled={!track || s.reading} aria-label={`${playing ? "Pausar" : "Ouvir"} ${label}`} title={`${playing ? "Pausar" : "Ouvir"} ${label}`}>
           {playing ? <Pause size={18} /> : <Play size={18} />}
         </Button>
         <div className="sap-title">

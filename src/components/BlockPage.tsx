@@ -48,6 +48,7 @@ import { getEditorTarget, setEditorTarget } from "@/lib/editorStore";
 import { plainToHtml, sanitizeRich } from "@/lib/richText";
 import { sceneAudio } from "@/lib/sceneAudio";
 import { SceneAudioPlayer } from "./SceneAudioPlayer";
+import { AudioReading } from "./AudioReading";
 
 const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
 
@@ -292,6 +293,7 @@ export function BlockPage({
 
   return (
     <div ref={ref} className={`bk-page ${editMode ? "editing" : ""} ${className ?? ""}`}>
+      {sceneMode && !editMode && <AudioReading key={page} page={page} blocks={blocks} loading={q.isPending || q.isError} />}
       {blocks.map((b) => (
         <BlockView
           key={b.id}

@@ -79,6 +79,14 @@
 
 /* ===== Blocos (texto + imagem intercalados) ===== */
 .bk-page{display:flow-root;position:relative}
+.audio-reading{border:1px solid var(--gold);background:var(--ink);color:var(--paper);padding:20px;margin-bottom:28px;clear:both}
+.audio-reading h2{display:flex;align-items:center;gap:10px;font-size:20px;margin:0 0 10px;color:var(--paper)}
+.audio-reading p{font-size:14px;line-height:1.6;margin:10px 0}
+.audio-reading-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.audio-reading-controls button{min-height:44px;min-width:44px}
+.audio-reading-controls label{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}
+.audio-reading-controls input{min-height:44px;width:130px;accent-color:var(--gold)}
+.audio-reading :focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 /* Blocos ficam sempre visíveis; a entrada animada é só um enfeite quando o bloco aparece na tela. */
 .bk{position:relative;margin:0 0 26px}
 .bk.revealed{animation:bkIn .7s cubic-bezier(.2,.8,.2,1)}
